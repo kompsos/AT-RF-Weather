@@ -28,7 +28,7 @@ Connects ProtoManly's Weather to AT/RF: radar, storms and forecasts on computers
 [[dependencies.${mod_id}]]
     modId="atrf"
     type="required"
-    versionRange="[0.15.2,)"
+    versionRange="[0.16.0,)"
     ordering="AFTER"
     side="BOTH"
 

@@ -6,7 +6,7 @@ It needs both mods: AT/RF 0.15.2 or newer and ProtoManly's Weather 0.17.24-alpha
 
 ## Weather on a computer
 
-1. Put a serial port on a radar, a weather station or one of the blocks below, as with any other device, and connect it to a com port of the computer.
+1. Put a serial port on a radar, a weather station or one of the blocks below, as with any other device, and connect it to a com port of the computer. From then on the computer runs the radar or the station: a right-click does nothing there, and the radar no longer draws its own map above it. Unplug the cable to get both back.
 2. Put the **AT/RF Weather Suite Disc** in the disc drive and pick **Install Weather** in the start menu, or type `sh /drives/cd/install`. Pick the parts you want. Nothing else on the computer changes. Run it again to add parts or leave some out.
 3. Open **Weather** in the start menu, or type `weather`.
 
@@ -36,7 +36,7 @@ The broadcasts are made from the weather in the game, not from the internet.
 
 ## Build
 
-Put `atrf-0.15.2.jar` and `pmweather-1.21.1-0.17.24-alpha.jar` into `libs`, then:
+Put `atrf-0.16.0.jar` and `pmweather-1.21.1-0.17.24-alpha.jar` into `libs`, then:
 
     gradlew build        makes build/libs/atrf_weather-0.2.0.jar and tries the programs on an emulated computer
     gradlew runClient    starts the game with all three mods

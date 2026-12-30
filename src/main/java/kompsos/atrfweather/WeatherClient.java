@@ -2,6 +2,9 @@ package kompsos.atrfweather;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import dev.protomanly.pmweather.block.entity.ModBlockEntities;
+import dev.protomanly.pmweather.block.entity.RadarBlockEntity;
+import dev.protomanly.pmweather.render.RadarRenderer;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -12,7 +15,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
-/** Writes on the display of the receiver. */
+/** Writes on the display of the receiver, and keeps radars dark that a computer runs. */
 @EventBusSubscriber(modid = AtrfWeather.ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 final class WeatherClient {
     /** Letters that fit on the second line. Longer text runs through. */
@@ -21,6 +24,19 @@ final class WeatherClient {
     @SubscribeEvent
     static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(AtrfWeather.RECEIVER_ENTITY.get(), Display::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.RADAR_BE.get(), Radar::new); // This mod loads after the other one, so this one counts.
+    }
+
+    /** The radar of ProtoManly's Weather as it is, but without its picture while a computer shows that. */
+    private static final class Radar extends RadarRenderer<RadarBlockEntity> {
+        Radar(BlockEntityRendererProvider.Context context) {
+            super(context);
+        }
+
+        @Override
+        public void render(RadarBlockEntity radar, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+            if (radar.getLevel() == null || !Site.plugged(radar.getLevel(), radar.getBlockPos())) super.render(radar, partial, pose, buffers, light, overlay);
+        }
     }
 
     private static final class Display implements BlockEntityRenderer<ReceiverBlockEntity> {

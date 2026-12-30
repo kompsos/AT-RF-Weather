@@ -69,6 +69,28 @@ public final class Check {
         }
     }
 
+    /** A click changes the picture of a radar, but not while a cable connects it to a computer. */
+    private static void hands(ServerLevel level, BlockPos radar, kompsos.atrf.block.ComputerBlockEntity laptop) {
+        final BlockPos port = radar.above();
+        level.setBlockAndUpdate(port, kompsos.atrf.AtRf.SERIAL_PORT.get().defaultBlockState().setValue(kompsos.atrf.block.SerialPortBlock.FACING, net.minecraft.core.Direction.UP));
+        final boolean free = click(level, radar);
+        laptop.plug(0, port);
+        final boolean plugged = click(level, radar);
+        level.setBlockAndUpdate(port, Blocks.AIR.defaultBlockState());
+        final boolean again = click(level, radar);
+        System.out.println("CHECK clicks work without a port's cable " + free + ", with it " + plugged + ", after it " + again);
+        if (!free || plugged || !again) throw new IllegalStateException("Clicks on the radar");
+    }
+
+    private static boolean click(ServerLevel level, BlockPos pos) {
+        final var before = level.getBlockState(pos);
+        final var player = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+        player.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() - 1.5);
+        player.gameMode.useItemOn(player, level, net.minecraft.world.item.ItemStack.EMPTY, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(pos.getCenter(), net.minecraft.core.Direction.NORTH, pos, false));
+        return level.getBlockState(pos) != before;
+    }
+
     private static void tick(ServerLevel level) throws Exception {
         final BlockPos at = level.getSharedSpawnPos().atY(150), radar = at.east(4), radio = at.west(6);
         if (ticks == 0) {
@@ -111,6 +133,7 @@ public final class Check {
             weather.addStorm(storm);
         }
         laptop(level, at.north(6));
+        if (ticks == 60) hands(level, radar, (kompsos.atrf.block.ComputerBlockEntity) level.getBlockEntity(at.north(6)));
         ticks++;
         device.tick();
         final Site site = Site.of(level, radar);

@@ -12,14 +12,20 @@ import dev.protomanly.pmweather.weather.ThermodynamicEngine;
 import dev.protomanly.pmweather.weather.WeatherHandler;
 import dev.protomanly.pmweather.weather.WindEngine;
 import dev.protomanly.pmweather.weather.storms.StormTypes;
+import kompsos.atrf.api.ComputerAddon;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.util.TriState;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
@@ -124,6 +130,20 @@ final class Site {
         return isRadar(state) || state.is(ModBlocks.WEATHER_STATION.get()) || state.is(ModBlocks.METAR.get()) || state.is(AtrfWeather.TRANSMITTER.get());
     }
 
+    /** A computer runs this radar or weather station, so that it has no use and no picture of its own. Also works on the client. */
+    static boolean plugged(Level level, BlockPos pos) {
+        final BlockState state = level.getBlockState(pos);
+        return (isRadar(state) || state.is(ModBlocks.WEATHER_STATION.get())) && ComputerAddon.plugged(level, pos);
+    }
+
+    static void onRightClick(PlayerInteractEvent.RightClickBlock event) {
+        if (!plugged(event.getLevel(), event.getPos())) return;
+        event.setUseBlock(TriState.FALSE); // What is in the hand still works, such as a cable.
+        if (event.getLevel().isClientSide && event.getHand() == InteractionHand.MAIN_HAND && event.getItemStack().isEmpty()) {
+            event.getEntity().displayClientMessage(Component.translatable("message.atrf_weather.plugged"), true);
+        }
+    }
+
     /** A computer looks at the radar picture. Without that it isn't made. */
     void watch() {
         radarAsked = level.getGameTime();
@@ -165,7 +185,7 @@ final class Site {
         if (isRadar(block)) {
             range = 2048;
             if (level.getBlockEntity(pos) instanceof RadarBlockEntity radar && radar.hasRangeUpgrade) range *= 4;
-            if (!block.getValue(RadarBlock.ON)) is = "off";
+            if (!block.getValue(RadarBlock.ON) && !plugged(level, pos)) is = "off"; // The computer runs it, whatever its own switch says.
             else if (ServerConfig.requireWSR88D) {
                 if (level.getGameTime() % 200 == 0 || state.equals("starting")) dish = dishNear();
                 if (!dish) is = "no-dish";
