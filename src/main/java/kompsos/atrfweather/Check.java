@@ -21,6 +21,7 @@ public final class Check {
 
     private static int ticks;
     private static WeatherDevice device;
+    private static int step;
 
     static void start(net.neoforged.bus.api.IEventBus bus) {
         bus.addListener((net.neoforged.neoforge.event.RegisterGameTestsEvent event) -> event.register(Check.class));
@@ -33,6 +34,39 @@ public final class Check {
                 event.getServer().halt(false);
             }
         });
+    }
+
+    /** Puts the real disc in the drive of a running laptop and installs everything. */
+    private static void laptop(ServerLevel level, BlockPos at) throws Exception {
+        if (ticks == 0) {
+            level.setBlockAndUpdate(at.below(), Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
+            level.setBlockAndUpdate(at, kompsos.atrf.AtRf.LAPTOP.get().defaultBlockState());
+            return;
+        }
+        final var laptop = (kompsos.atrf.block.ComputerBlockEntity) level.getBlockEntity(at);
+        final var field = kompsos.atrf.block.ComputerBlockEntity.class.getDeclaredField("machine");
+        field.setAccessible(true);
+        final var machine = (kompsos.atrf.vm.Machine) field.get(laptop);
+        if (machine == null) return;
+        final String text = machine.terminal().text();
+        if (ticks > 20000) throw new IllegalStateException("The laptop did not get past step " + step + ":\n" + text);
+        if (ticks == 20) laptop.pressPower();
+        if (step == 0 && machine.graphics()) {
+            laptop.setPart(laptop.discSlot(), new net.minecraft.world.item.ItemStack(AtrfWeather.SUITE.get()));
+            laptop.typeOnKeyboard("\033[21~".getBytes());
+            step = 1;
+        } else if (step == 1 && !machine.graphics() && text.contains("minestone:~#")) {
+            laptop.typeOnKeyboard("clear; $(sed -n 's/.*|//p' /drives/cd/disc.menu)\n".getBytes()); // the same command as in the start menu
+            step = 2;
+        } else if (step == 2 && text.contains("Pick what to install") && text.contains("\n>")) {
+            System.out.println("CHECK laptop\n" + text);
+            laptop.typeOnKeyboard("\n".getBytes());
+            step = 3;
+        } else if (step == 3 && text.contains("Installed: ")) {
+            System.out.println("CHECK laptop\n" + text);
+            step = 4;
+        }
     }
 
     private static void tick(ServerLevel level) throws Exception {
@@ -76,6 +110,7 @@ public final class Check {
             storm.calcRain();
             weather.addStorm(storm);
         }
+        laptop(level, at.north(6));
         ticks++;
         device.tick();
         final Site site = Site.of(level, radar);
@@ -84,7 +119,7 @@ public final class Check {
             final ReceiverBlockEntity receiver = (ReceiverBlockEntity) level.getBlockEntity(radio);
             System.out.println("CHECK " + ticks + " radar " + site.state + "\n" + site.now + "storms:\n" + site.storms + "alerts:\n" + site.warnings + "display: " + receiver.display().replace("\n", " / ") + " lamp " + level.getBlockState(radio) + "\nheard:\n" + receiver.heard());
         }
-        if (ticks == 1600) {
+        if (ticks >= 1600 && step == 4) {
             Files.write(Path.of("radar.bin"), site.radar);
             Files.write(Path.of("before.bin"), site.before);
             System.out.println("CHECK DONE " + site.radar.length + " " + site.before.length + " mean tick " + level.getServer().getAverageTickTimeNanos() / 1e6 + " ms");

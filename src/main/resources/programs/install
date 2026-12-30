@@ -30,14 +30,14 @@ turn() { # ticks a part or takes the tick away
 	done
 	pick=$new
 }
+asked=1
+[ $# = 0 ] || asked=
 [ -d $W ] || fail "this computer has no AT/RF Weather. The game needs that mod"
-asked=
 if [ $# -gt 0 ]; then
 	pick=$*
 	[ "$pick" != all ] || pick=$ALL
 	for p in $pick; do case " $ALL " in *" $p "*) ;; *) fail "there is no part called $p. The parts are: $ALL" ;; esac; done
 else
-	asked=1
 	if [ -f $B/installed ]; then pick=$(cat $B/installed | tr '\n' ' ')
 	else pick=; for p in $ALL; do [ -n "$(missing $p)" ] || pick="$pick $p"; done; fi
 	note=

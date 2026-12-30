@@ -131,6 +131,49 @@ class WeatherProgramsTest {
         machine.close().get();
     }
 
+    /** The laptop has a small screen, a slow processor and little memory. The disc goes in while it runs. */
+    @Test
+    void installsOnALaptop() throws Exception {
+        final Ports ports = new Ports();
+        ports.keyboard = ports.mouse = true;
+        ports.battery = "Toshibamboo PA24 40 min, 100 %, full";
+        machine = new Machine(MachineSpec.laptop(dir.resolve("laptop.img")), ports, files -> {
+            files.text("weather/info", () -> "radar none\nstation none\ntransmitter none\nreceiver none\nheavy 0\n");
+        });
+        machine.switchOn();
+        await(machine::graphics, "the desktop");
+        ticks(300);
+        final int high = machine.gpu().height;
+        click(50, high - 14);
+        ticks(100);
+        click(400, 200);
+        final Medium disc = new Medium(dir.resolve("cd"), 64 << 20, bytes -> true);
+        disc.fill(kompsos.atrfweather.Suite.files());
+        ports.cd = disc;
+        ticks(60);
+        click(50, high - 14);
+        ticks(150);
+        shot("laptop-menu");
+        click(50, high - 300);
+        for (int i = 1; i <= 3; i++) {
+            ticks(i * 50);
+            shot("laptop-installer-" + i);
+        }
+        machine.type("\033[21~".getBytes());
+        await(() -> !machine.graphics(), "the command line");
+        ticks(100);
+        machine.type("ls -la /drives/ /drives/cd; sh /drives/cd/install all\n".getBytes());
+        await(() -> machine.terminal().text().contains("Installed: reports screen radio forecast"), "the programs on the laptop");
+        machine.pullPlug();
+        for (int i = 0; i < 100 && machine.isOn(); i++) ticks(1);
+    }
+
+    private void click(int x, int y) throws Exception {
+        machine.mouse(x, y, 1, 0);
+        ticks(10);
+        machine.mouse(x, y, 0, 0);
+    }
+
     @Test
     void speaks() throws Exception {
         final byte[] sound = Preview.station();

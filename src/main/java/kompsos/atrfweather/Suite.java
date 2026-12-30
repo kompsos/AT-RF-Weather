@@ -3,6 +3,7 @@ package kompsos.atrfweather;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -14,7 +15,8 @@ public final class Suite {
         final Map<String, byte[]> files = new TreeMap<>();
         for (String name : new String[]{"disc.menu", "install", "readme.txt", "weather.sh", "weather.c", "forecast.c"}) {
             try (InputStream in = Suite.class.getResourceAsStream("/programs/" + name)) {
-                files.put(name, in.readAllBytes());
+                // Git may have given the files the line ends of Windows, which the computers in the game take for a part of the words.
+                files.put(name, new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("\r", "").getBytes(StandardCharsets.UTF_8));
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }

@@ -43,8 +43,8 @@ final class WeatherClient {
             pose.pushPose();
             pose.translate(0.5, 0, 0.5);
             pose.mulPose(Axis.YP.rotationDegrees(-radio.getBlockState().getValue(WeatherBlock.FACING).toYRot() + 180));
-            // The glass is from 3.6 to 8.8 and 2.6 to 4.8 on the front, which is at 5.
-            pose.translate(4.3 / 16, 4.65 / 16, -3.03 / 16);
+            // The glass is from 9 to 3.5, seen from the front, and from 5.1 down to 2.6. The front is at 5. The text starts at 8.7.
+            pose.translate(0.7 / 16, 4.65 / 16, -3.03 / 16);
             pose.mulPose(Axis.YP.rotationDegrees(180));
             final float size = 0.0033f;
             pose.scale(size, -size, size);
