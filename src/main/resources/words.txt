@@ -1,0 +1,200 @@
+zero Z IH R OW
+one W AH N
+two T UW
+three TH R IY
+four F AO R
+five F AY V
+six S IH K S
+seven S EH V AX N
+eight EY T
+nine N AY N
+ten T EH N
+eleven IH L EH V AX N
+twelve T W EH L V
+thirteen TH ER T IY N
+fourteen F AO R T IY N
+fifteen F IH F T IY N
+sixteen S IH K S T IY N
+seventeen S EH V AX N T IY N
+eighteen EY T IY N
+nineteen N AY N T IY N
+twenty T W EH N T IY
+thirty TH ER T IY
+forty F AO R T IY
+fifty F IH F T IY
+sixty S IH K S T IY
+seventy S EH V AX N T IY
+eighty EY T IY
+ninety N AY N T IY
+hundred HH AH N D R AX D
+thousand TH AW Z AX N D
+point P OY N T
+a AX
+b B IY
+c S IY
+d D IY
+e IY
+f EH F
+g JH IY
+h EY CH
+i AY
+j JH EY
+k K EY
+l EH L
+m EH M
+n EH N
+o OW
+p P IY
+q K Y UW
+r AA R
+s EH S
+t T IY
+u Y UW
+v V IY
+w D AH B AX L Y UW
+x EH K S
+y W AY
+z Z IY
+above AX B AH V
+again AX G EH N
+air EH R
+all AO L
+and AE N D
+are AA R
+area EH R IY AX
+at AE T
+away AX W EY
+basement B EY S M AX N T
+be B IY
+below B IH L OW
+block B L AA K
+blocks B L AA K S
+blowing B L OW IH NG
+broadcasting B R AO D K AE S T IH NG
+by B AY
+calm K AA M
+chance CH AE N S
+cleared K L IH R D
+clear K L IH R
+cloudy K L AW D IY
+cold K OW L D
+colder K OW L D ER
+computer K AX M P Y UW T ER
+cover K AH V ER
+current K ER AX N T
+degrees D IH G R IY Z
+dew D UW
+dry D R AY
+east IY S T
+ended EH N D AX D
+expect IH K S P EH K T
+fahrenheit F EH R AX N HH AY T
+falling F AO L IH NG
+few F Y UW
+fire F AY ER
+for F AO R
+forecast F AO R K AE S T
+freezing F R IY Z IH NG
+from F R AH M
+go G OW
+good G UH D
+hail HH EY L
+has HH AE Z
+heavy HH EH V IY
+high HH AY
+hot HH AA T
+hour AW ER
+humidity HH Y UW M IH D IH T IY
+hurricane HH ER IH K EY N
+in IH N
+inches IH N CH AX Z
+inside IH N S AY D
+is IH Z
+issued IH SH UW D
+it IH T
+keep K IY P
+leave L IY V
+light L AY T
+likely L AY K L IY
+live L IH V
+megahertz M EH G AX HH ER T S
+message M EH S IH JH
+mile M AY L
+miles M AY L Z
+minute M IH N AX T
+minutes M IH N AX T S
+moving M UW V IH NG
+near N IH R
+new N UW
+next N EH K S T
+no N OW
+north N AO R TH
+not N AA T
+now N AW
+of AH V
+on AA N
+or AO R
+partly P AA R T L IY
+per P ER
+percent P ER S EH N T
+please P L IY Z
+possible P AA S IH B AX L
+pressure P R EH SH ER
+radar R EY D AA R
+radio R EY D IY OW
+rain R EY N
+ready R EH D IY
+report R IH P AO R T
+room R UW M
+server S ER V ER
+service S ER V IH S
+severe S IH V IH R
+showers SH AW ER Z
+sky S K AY
+sleet S L IY T
+small S M AO L
+snow S N OW
+some S AH M
+south S AW TH
+station S T EY SH AX N
+stay S T EY
+storm S T AO R M
+storms S T AO R M Z
+strong S T R AO NG
+sunny S AH N IY
+take T EY K
+temperature T EH M P R AX CH ER
+test T EH S T
+than DH AE N
+the DH AX
+then DH EH N
+there DH EH R
+this DH IH S
+thunderstorm TH AH N D ER S T AO R M
+thunderstorms TH AH N D ER S T AO R M Z
+to T UW
+tonight T UW N AY T
+tornado T AO R N EY D OW
+twelve T W EH L V
+until AX N T IH L
+very V EH R IY
+warmer W AO R M ER
+warning W AO R N IH NG
+warnings W AO R N IH NG Z
+watch W AA CH
+weather W EH DH ER
+west W EH S T
+will W IH L
+wind W IH N D
+windows W IH N D OW Z
+winds W IH N D Z
+with W IH DH
+without W IH DH AW T
+you Y UW
+your Y AO R
+an AE N
+effect IH F EH K T
+after AE F T ER
+over OW V ER
+line L AY N
+that DH AE T

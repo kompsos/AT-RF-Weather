@@ -1,0 +1,10 @@
+{
+  "itemGroup.atrf_weather": "AT/RF Weather",
+  "block.atrf_weather.crownstone_fm100": "Crownstone FM-100 Weather Transmitter",
+  "block.atrf_weather.midlandia_wr120": "Midlandia WR-120 Weather Radio",
+  "message.atrf_weather.station_on": "Station %s sends on %s MHz",
+  "message.atrf_weather.station_off": "Station %s is off (%s MHz)",
+  "message.atrf_weather.receiver_off": "Off (%s MHz)",
+  "message.atrf_weather.receiver_on": "Listening on %s MHz",
+  "message.atrf_weather.receiver_standby": "Standby on %s MHz: only warnings are heard"
+}

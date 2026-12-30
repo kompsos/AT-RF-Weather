@@ -1,0 +1,77 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.152'
+}
+
+version = mod_version
+group = mod_group_id
+base { archivesName = mod_id }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories { mavenCentral() }
+
+// Both mods are needed to build and to play, and neither is part of this one. See README.md.
+var others = fileTree('libs') { include 'atrf-*.jar', 'pmweather-*.jar' }
+
+neoForge {
+    version = project.neo_version
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+    mods { "${mod_id}" { sourceSet(sourceSets.main) } }
+    runs {
+        client { client() }
+        // Starts a server with the three mods, tries the parts of this one and stops. Shows no window.
+        check {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run-check')
+            systemProperty 'atrfweather.check', 'true'
+        }
+    }
+    addModdingDependenciesTo(sourceSets.test)
+}
+
+dependencies {
+    compileOnly others
+    compileOnly "li.cil.sedna:sedna:${sedna_version}"
+    compileOnly "li.cil.ceres:ceres:${ceres_version}"
+    testImplementation others
+    testImplementation "li.cil.sedna:sedna:${sedna_version}"
+    testImplementation "li.cil.ceres:ceres:${ceres_version}"
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+    testLogging { showStandardStreams = true; exceptionFormat = 'full' }
+}
+
+['run', 'run-check'].each { dir ->
+    var task = tasks.register("otherMods_${dir.replace('-', '_')}", Sync) {
+        from others
+        into "${dir}/mods"
+    }
+    tasks.matching { it.name == (dir == 'run' ? 'runClient' : 'runCheck') }.configureEach { dependsOn task }
+}
+
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var props = [
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+    ]
+    inputs.properties props
+    expand props
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

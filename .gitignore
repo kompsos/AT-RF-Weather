@@ -1,0 +1,12 @@
+.gradle/
+.idea/
+build/
+run/
+run-selftest/
+out/
+*.iml
+logs/
+run-jartest/
+untested/
+libs/
+run-check/
