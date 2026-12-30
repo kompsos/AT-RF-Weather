@@ -1,16 +1,11 @@
 package kompsos.atrfweather;
 
 import kompsos.atrf.radio.Tone;
-import kompsos.atrf.vm.HostFiles;
 
 import java.io.ByteArrayOutputStream;
 
 /** For tests without the game. */
 public final class Preview {
-    public static void programs(HostFiles files) {
-        WeatherDevice.programs(files);
-    }
-
     /** A warning and a report as sound with 16 bits, least byte first. */
     public static byte[] station() {
         final Announcer station = new Announcer();

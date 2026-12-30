@@ -53,10 +53,11 @@ class WeatherProgramsTest {
         for (int i = 0; i < now.length; i++) motion[i] = (byte) (now[i] > 5 ? 128 + (i % CELLS - 48) : 0);
         final Ports ports = new Ports();
         ports.keyboard = ports.mouse = true;
+        ports.cd = new Medium(dir.resolve("cd"), 64 << 20, bytes -> true);
+        ports.cd.fill(kompsos.atrfweather.Suite.files());
         final var chassis = new MachineSpec.Chassis("Hewlett-Pickaxe", "Netherserver LC", true);
         machine = new Machine(new MachineSpec(MachineSpec.Model.NETHERSERVER_LC, chassis, Part.PICKAXE_350W, Part.INBLOCK_PENTABLOCK_PRO_200, List.of(Part.KINGSTONE_ECC_128),
                 List.of(new MachineSpec.Disk(Part.SEAGRAVEL_ROCK_40, dir.resolve("server.img"), true)), Part.MVIDIBLOC_PRISM_2M), ports, files -> {
-            Preview.programs(files);
             files.text("weather/info", () -> "radar on\nstation on\ntransmitter on 162400 WAB42\nreceiver 162400 40\nheavy 1\n");
             files.text("weather/now", () -> "temperature 72\ndewpoint 58\nhumidity 60\npressure 1012.4\nwind 14\nfrom 310\nrain 0.00\nfalling none\ntime 3000\nplace 0 0\n");
             files.text("weather/history", () -> "2400 71.0 58.0 1012.0 12 0.00\n");
@@ -76,8 +77,30 @@ class WeatherProgramsTest {
         machine.mouse(50, 586, 0, 0);
         ticks(80);
         shot("menu");
+        machine.mouse(50, 300, 1, 0);
+        ticks(4);
+        machine.mouse(50, 300, 0, 0);
+        ticks(150);
+        shot("installer");
+        machine.type("q\n".getBytes());
+        ticks(60);
         machine.type("\033[21~".getBytes());
         await(() -> machine.terminal().text().contains("server:~#"), "the server");
+        // Only two parts first, picked by hand, then the rest.
+        machine.type("clear; sh /drives/cd/install\n".getBytes());
+        await(() -> machine.terminal().text().contains("4 [x] Forecast"), "the choice");
+        for (String key : new String[]{"2", "3", "4"}) {
+            machine.type((key + "\n").getBytes());
+            await(() -> machine.terminal().text().contains(key + " [ ]"), key);
+        }
+        machine.type("\n".getBytes());
+        await(() -> machine.terminal().text().contains("Installed: reports"), "the installation");
+        machine.type("\n".getBytes());
+        run("weather forecast", "the forecast part is not installed");
+        run("sh /drives/cd/install nonsense", "there is no part called nonsense");
+        run("sh /drives/cd/install all", "Installed: reports screen radio forecast");
+        ports.cd = null;
+        run("cat /usr/share/menu/*", "Weather|weather");
         run("weather now", "wind         14 mph");
         run("weather storms", "tornado");
         run("weather say hello there", "every round");

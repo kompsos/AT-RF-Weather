@@ -2,16 +2,26 @@
 
 Connects [AT/RF](https://github.com/kompsos) computers and radios to ProtoManly's Weather. Minecraft 1.21.1, NeoForge.
 
-It needs both mods: AT/RF 0.15.0 or newer and ProtoManly's Weather 0.17.24-alpha or newer. It only calls them. It contains nothing of either.
+It needs both mods: AT/RF 0.15.1 or newer and ProtoManly's Weather 0.17.24-alpha or newer. It only calls them. It contains nothing of either.
 
 ## Weather on a computer
 
 1. Put a serial port on a radar, a weather station or one of the blocks below, as with any other device, and connect it to a com port of the computer.
-2. Open **Weather** in the start menu, or type `weather`.
+2. Put the **AT/RF Weather Suite Disc** in the disc drive and pick **Install Weather** in the start menu, or type `sh /drives/cd/install`. Pick the parts you want. Nothing else on the computer changes. Run it again to add parts or leave some out.
+3. Open **Weather** in the start menu, or type `weather`.
+
+| Part | What it is |
+| --- | --- |
+| Reports | the weather, storms and warnings as text |
+| Screen | weather, radar and storms as pictures, needs a graphics card |
+| Radio | run a weather transmitter and read a receiver |
+| Forecast | the forecast model, for servers |
+
+Computers with a system older than AT/RF 0.15.1 don't show the disc or Weather in the start menu. There, type the commands.
 
 There are five pages: the weather now, the radar (rain or velocity, with storms and where they go), a list of storms with the time until they are here, the forecast, and the radio. The radar needs a finished WSR-88D dish when the settings of ProtoManly's Weather ask for one. Without a graphics card, the same is there as text: `weather now`, `weather storms`, `weather alerts`. `weather help` lists all commands.
 
-Programs of your own can read the files in `/mnt/atrf/weather`. The source of the screen and of the forecast is in `/mnt/atrf/weather/source`.
+Programs of your own can read the files in `/mnt/atrf/weather`. The source of the screen and of the forecast is on the disc.
 
 ## Weather radio
 
@@ -26,9 +36,9 @@ The broadcasts are made from the weather in the game, not from the internet.
 
 ## Build
 
-Put `atrf-0.15.0.jar` and `pmweather-1.21.1-0.17.24-alpha.jar` into `libs`, then:
+Put `atrf-0.15.1.jar` and `pmweather-1.21.1-0.17.24-alpha.jar` into `libs`, then:
 
-    gradlew build        makes build/libs/atrf_weather-0.1.0.jar and tries the programs on an emulated computer
+    gradlew build        makes build/libs/atrf_weather-0.2.0.jar and tries the programs on an emulated computer
     gradlew runClient    starts the game with all three mods
     gradlew runCheck     tries the parts on a server without a window
 

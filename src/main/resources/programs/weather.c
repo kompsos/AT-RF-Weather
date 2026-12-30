@@ -263,8 +263,27 @@ static void storm_page(void) {
 		text(16, y, !strcmp(t->kind, "tornado") ? RED : WHITE, CLEAR, s);
 	}
 }
+static int job;
+/* Whether a part of the suite is installed */
+static int has(const char *part) {
+	static char list[100];
+	char *p;
+	if (!list[0]) words("/usr/lib/atrf-weather/installed", list, sizeof list);
+	p = strstr(list, part);
+	return p && (p == list || p[-1] == '\n');
+}
+static int lacks(const char *part, const char *name) {
+	char s[200];
+	if (has(part)) return 0;
+	fill(0, HIGH, screen_w, screen_h - HIGH, BLACK);
+	bottom("Esc leaves");
+	snprintf(s, sizeof s, "%s is not installed on this computer. Put the Weather Suite disc in the drive and pick Install Weather in the start menu.", name);
+	block(24, HIGH + 16, screen_w - 48, screen_h - 20, WHITE, s);
+	return 1;
+}
 static void forecast_page(void) {
 	int y = HIGH + 16, heavy = number(info, "heavy");
+	if (lacks("forecast", "The forecast model")) return;
 	fill(0, HIGH, screen_w, screen_h - HIGH, BLACK);
 	bottom(heavy ? "F: work out a new forecast. The radar page shows it with left and right" : "Esc leaves");
 	if (!heavy) { block(24, y, screen_w - 48, screen_h - 20, WHITE, "The forecast model needs a server: a computer with a server processor and at least 64 MB of memory. It also needs a radar."); return; }
@@ -275,6 +294,7 @@ static void radio_page(void) {
 	char s[120], state[8] = "", call[8] = "";
 	const char *t = value(info, "transmitter"), *r = value(info, "receiver");
 	int khz = 0, y = HIGH + 12;
+	if (lacks("radio", "The radio part")) return;
 	fill(0, HIGH, screen_w, screen_h - HIGH, BLACK);
 	bottom("Type a message and press Enter. An empty one takes it away. Esc leaves");
 	if (sscanf(t, "%7s %d %7s", state, &khz, call) == 3) {
@@ -305,11 +325,10 @@ static void draw(int all) {
 	}
 	show();
 }
-static int job;
 static void work(void) {
-	if (asked || !number(info, "heavy")) return;
+	if (asked || !has("forecast") || !number(info, "heavy")) return;
 	job = fork();
-	if (!job) { close(1); close(2); execlp("/mnt/atrf/programs/weather", "weather", "forecast", (char *)NULL); _exit(1); }
+	if (!job) { close(1); close(2); execlp("/usr/bin/weather", "weather", "forecast", (char *)NULL); _exit(1); }
 	asked = 1;
 }
 static void switch_channel(void) {
@@ -340,7 +359,7 @@ int main(int n, char **arg) {
 					if (tab == RADAR && e.keys[2] == 'D' && future > 0) { future--; dirty = 1; }
 				} else for (i = 0; i < e.n; i++) {
 					int k = e.keys[i];
-					if (tab == RADIO && (k < '1' || k > '5' || type_n)) {
+					if (tab == RADIO && has("radio") && (k < '1' || k > '5' || type_n)) {
 						if (k == '\r' || k == '\n') { command("say", typed); type_n = 0; typed[0] = 0; }
 						else if ((k == 8 || k == 127) && type_n) typed[--type_n] = 0;
 						else if (k >= ' ' && k < 127 && type_n < 198) { typed[type_n++] = k; typed[type_n] = 0; }
@@ -358,8 +377,8 @@ int main(int n, char **arg) {
 					if (e.x >= 4 && (e.x - 4) / 84 < TABS) { tab = (e.x - 4) / 84; dirty = 2; }
 				} else if (tab == RADAR && e.x > left + CELLS * cell && e.y < HIGH + 30) { velocity = !velocity; future = 0; dirty = 1; }
 				else if (tab == FORECAST && e.x < 160 && e.y < HIGH + 40) { work(); dirty = 1; }
-				else if (tab == RADIO && e.y < HIGH + 36 && e.x >= screen_w - 112) switch_channel();
-				else if (tab == RADIO && e.y < HIGH + 36 && e.x >= screen_w - 210) command(!strncmp(value(info, "transmitter"), "on", 2) ? "off" : "on", "");
+				else if (tab == RADIO && has("radio") && e.y < HIGH + 36 && e.x >= screen_w - 112) switch_channel();
+				else if (tab == RADIO && has("radio") && e.y < HIGH + 36 && e.x >= screen_w - 210) command(!strncmp(value(info, "transmitter"), "on", 2) ? "off" : "on", "");
 			}
 		}
 		if (dirty == 2) next = 0;

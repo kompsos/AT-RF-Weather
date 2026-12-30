@@ -1,0 +1,83 @@
+#!/bin/sh
+# Installs the parts of the AT/RF Weather Suite that you pick. Nothing else on the computer changes.
+# sh /drives/cd/install            asks what to install
+# sh /drives/cd/install PARTS      installs these: reports screen radio forecast, or all
+HERE=$(cd "${0%/*}" && pwd)
+W=/mnt/atrf/weather
+B=/usr/lib/atrf-weather
+ALL="reports screen radio forecast"
+fail() { echo "install: $1" >&2; [ -z "$asked" ] || { printf 'Press Enter to leave.'; read x; }; exit 1; }
+of() { sed -n "s/^$1 //p" $W/info 2>/dev/null; }
+about() {
+	case $1 in
+	reports) echo "Reports    the weather, storms and warnings as text" ;;
+	screen) echo "Screen     weather, radar and storms as pictures" ;;
+	radio) echo "Radio      run a weather transmitter, read a receiver" ;;
+	forecast) echo "Forecast   the forecast model for servers" ;;
+	esac
+}
+missing() { # what this computer lacks for a part
+	case $1 in
+	screen) [ -s /mnt/atrf/gpu/info ] || echo "needs a graphics card" ;;
+	forecast) [ "$(of heavy)" = 1 ] || echo "needs a server processor and 64 MB" ;;
+	esac
+}
+picked() { case " $pick " in *" $1 "*) return 0 ;; esac; return 1; }
+turn() { # ticks a part or takes the tick away
+	new=
+	for p in $ALL; do
+		if picked $p; then [ $p = $1 ] || new="$new $p"; else [ $p != $1 ] || new="$new $p"; fi
+	done
+	pick=$new
+}
+[ -d $W ] || fail "this computer has no AT/RF Weather. The game needs that mod"
+asked=
+if [ $# -gt 0 ]; then
+	pick=$*
+	[ "$pick" != all ] || pick=$ALL
+	for p in $pick; do case " $ALL " in *" $p "*) ;; *) fail "there is no part called $p. The parts are: $ALL" ;; esac; done
+else
+	asked=1
+	if [ -f $B/installed ]; then pick=$(cat $B/installed | tr '\n' ' ')
+	else pick=; for p in $ALL; do [ -n "$(missing $p)" ] || pick="$pick $p"; done; fi
+	note=
+	while :; do
+		clear
+		echo "AT/RF Weather Suite"; echo
+		echo "Pick what to install on this computer."; echo
+		n=0
+		for p in $ALL; do
+			n=$((n + 1)); mark=" "; picked $p && mark=x
+			echo " $n [$mark] $(about $p)"
+			lack=$(missing $p); [ -z "$lack" ] || echo "        $lack"
+		done
+		echo; echo "1 to 4 and Enter   ticks a part, or takes the tick away"
+		echo "Enter              installs what has a tick"; echo "q and Enter        leaves, nothing changes"
+		echo; [ -z "$note" ] || echo "$note"
+		note=
+		printf '> '
+		read key || exit 1
+		case "$key" in
+		1) turn reports ;; 2) turn screen ;; 3) turn radio ;; 4) turn forecast ;;
+		q|Q) exit 0 ;;
+		"") [ -n "$(echo $pick)" ] || [ -f $B/installed ] && break; note="Pick at least one part." ;;
+		*) note="Type a number from 1 to 4, q, or just Enter." ;;
+		esac
+	done
+	echo
+fi
+mkdir -p $B /usr/share/menu || fail "could not write to the disk"
+for p in $pick; do case $p in screen|forecast)
+	name=$p; [ $p != screen ] || name=weather
+	echo "Installing $p."
+	# Made next to the old one first, which may be running.
+	tcc -o $B/$name.new "$HERE/$name.c" && mv $B/$name.new $B/$name || fail "could not install $p. Is the disk full?" ;;
+esac; done
+cat "$HERE/weather.sh" > /usr/bin/weather.new && chmod 755 /usr/bin/weather.new && mv /usr/bin/weather.new /usr/bin/weather || fail "could not write to the disk"
+for p in $pick; do echo $p; done > $B/installed
+if picked screen; then echo "Weather|weather"; fi > /usr/share/menu/weather
+sync
+echo; echo "Installed: $(echo ${pick:-nothing})"
+picked screen && echo "Weather is in the start menu. On an older system type: weather" || echo "Type: weather help"
+[ -z "$asked" ] || { printf 'You can take the disc out. Press Enter to leave.'; read x; }
+exit 0

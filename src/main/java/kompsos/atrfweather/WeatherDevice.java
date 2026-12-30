@@ -7,10 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.Supplier;
@@ -31,24 +27,8 @@ final class WeatherDevice implements ComputerAddon.Device {
         this.computer = computer;
     }
 
-    private static byte[] resource(String name) {
-        try (InputStream in = WeatherDevice.class.getResourceAsStream("/programs/" + name)) {
-            return in.readAllBytes();
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
-    }
-
-    /** What a computer gets, also without a game. */
-    static void programs(HostFiles files) {
-        files.bytes("programs/weather", resource("weather.sh"));
-        files.bytes("programs/.menu", "Weather|weather\n".getBytes(StandardCharsets.US_ASCII));
-        for (String source : new String[]{"weather.c", "forecast.c"}) files.bytes("weather/source/" + source, resource(source));
-    }
-
     @Override
     public void files(HostFiles files) {
-        programs(files);
         files.text("weather/info", () -> info);
         files.text("weather/now", of(() -> station, s -> s.now));
         files.text("weather/history", of(() -> station, s -> s.history));

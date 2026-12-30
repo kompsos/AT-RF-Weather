@@ -39,6 +39,7 @@ public final class Check {
         final BlockPos at = level.getSharedSpawnPos().atY(150), radar = at.east(4), radio = at.west(6);
         if (ticks == 0) {
             for (BlockPos p : new BlockPos[]{at, radar, radio}) level.setBlockAndUpdate(p.below(), Blocks.STONE.defaultBlockState());
+            for (BlockPos p : new BlockPos[]{at, radar, radio}) level.setBlockAndUpdate(p, Blocks.AIR.defaultBlockState()); // The world may be from an earlier check.
             level.setBlockAndUpdate(at, AtrfWeather.TRANSMITTER.get().defaultBlockState());
             level.setBlockAndUpdate(radar, ModBlocks.RADAR.get().defaultBlockState());
             level.setBlockAndUpdate(radio, AtrfWeather.RECEIVER.get().defaultBlockState());
@@ -59,6 +60,9 @@ public final class Check {
                 public int ports() { return 4; }
             });
             device.files(new HostFiles());
+            final var disc = AtrfWeather.SUITE.get().medium(level.getServer());
+            System.out.println("CHECK disc " + disc.list());
+            if (disc.size("install") == 0) throw new IllegalStateException("The disc is empty");
         }
         if (ticks == 400) { // The command for this needs a player.
             final var weather = (dev.protomanly.pmweather.weather.WeatherHandlerServer) dev.protomanly.pmweather.event.GameBusEvents.MANAGERS.get(level.dimension());
@@ -67,6 +71,7 @@ public final class Check {
             storm.stage = storm.maxStage = 3;
             storm.windspeed = storm.maxWindspeed = 150;
             storm.width = storm.maxWidth = 100;
+            storm.velocity = net.minecraft.world.phys.Vec3.ZERO;
             storm.initFirstTime();
             storm.calcRain();
             weather.addStorm(storm);
@@ -77,7 +82,7 @@ public final class Check {
         site.watch();
         if (ticks % 400 == 0) {
             final ReceiverBlockEntity receiver = (ReceiverBlockEntity) level.getBlockEntity(radio);
-            System.out.println("CHECK " + ticks + " radar " + site.state + "\n" + site.now + "storms:\n" + site.storms + "alerts:\n" + site.warnings + "display: " + receiver.display().replace("\n", " / ") + "\nheard:\n" + receiver.heard());
+            System.out.println("CHECK " + ticks + " radar " + site.state + "\n" + site.now + "storms:\n" + site.storms + "alerts:\n" + site.warnings + "display: " + receiver.display().replace("\n", " / ") + " lamp " + level.getBlockState(radio) + "\nheard:\n" + receiver.heard());
         }
         if (ticks == 1600) {
             Files.write(Path.of("radar.bin"), site.radar);

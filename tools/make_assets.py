@@ -61,6 +61,8 @@ def receiver(name, lamp):
 
 
 def main():
+    art.Atlas = Atlas
+    art.disc("weather_suite", (70, 150, 220), (-30, -4, 12))
     for name, draw in (("crownstone_fm100", transmitter), ("midlandia_wr120", receiver)):
         draw(name, False)
         draw(name + "_warning", True)
@@ -71,17 +73,20 @@ def main():
                                                                                               "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
     write(RES / "data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"{ID}:crownstone_fm100", f"{ID}:midlandia_wr120"]})
     known = {"I": {"tag": "c:ingots/iron"}, "R": {"tag": "c:dusts/redstone"}, "Q": {"tag": "c:gems/quartz"}, "C": {"tag": "c:ingots/copper"}, "G": {"tag": "c:glass_blocks"},
-             "1": {"item": "minecraft:lightning_rod"}, "2": {"item": "minecraft:note_block"}, "A": {"item": "minecraft:amethyst_shard"}, "D": {"tag": "c:gems/diamond"}, "N": {"tag": "c:nuggets/iron"}}
+             "1": {"item": "minecraft:lightning_rod"}, "2": {"item": "minecraft:note_block"}, "A": {"item": "minecraft:amethyst_shard"}, "B": {"tag": "c:dyes/light_blue"}, "D": {"tag": "c:gems/diamond"}, "N": {"tag": "c:nuggets/iron"}}
 
     def shaped(name, *pattern):
         write(DATA / f"recipe/{name}.json", {"type": "minecraft:crafting_shaped", "category": "redstone", "pattern": list(pattern),
                                              "key": {k: known[k] for k in sorted(set("".join(pattern)) - {" "})}, "result": {"id": f"{ID}:{name}", "count": 1}})
     shaped("crownstone_fm100", " 1 ", "QAD", "ICI")
+    shaped("weather_suite", " G ", "GBG", " G ")
     shaped("midlandia_wr120", "1N ", "2AG", "IRI")
     write(ASSETS / "lang/en_us.json", {
         "itemGroup.atrf_weather": "AT/RF Weather",
         "block.atrf_weather.crownstone_fm100": "Crownstone FM-100 Weather Transmitter",
         "block.atrf_weather.midlandia_wr120": "Midlandia WR-120 Weather Radio",
+        "item.atrf_weather.weather_suite": "AT/RF Weather Suite Disc",
+        "item.atrf_weather.weather_suite.tooltip": "Put it in the disc drive of a computer, then pick Install Weather in the start menu",
         "message.atrf_weather.station_on": "Station %s sends on %s MHz",
         "message.atrf_weather.station_off": "Station %s is off (%s MHz)",
         "message.atrf_weather.receiver_off": "Off (%s MHz)",
