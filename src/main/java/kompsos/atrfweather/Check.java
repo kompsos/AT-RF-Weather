@@ -146,6 +146,7 @@ public final class Check {
             System.out.println("CHECK disc " + disc.list());
             if (disc.size("install") == 0) throw new IllegalStateException("The disc is empty");
         }
+        if (ticks == 20) ((dev.protomanly.pmweather.weather.WeatherHandlerServer) dev.protomanly.pmweather.event.GameBusEvents.MANAGERS.get(level.dimension())).clearAllStorms(); // Of an earlier check.
         if (ticks == 400) { // The command for this needs a player.
             final var weather = (dev.protomanly.pmweather.weather.WeatherHandlerServer) dev.protomanly.pmweather.event.GameBusEvents.MANAGERS.get(level.dimension());
             final var storm = dev.protomanly.pmweather.weather.storms.StormTypes.SUPERCELL.create(
