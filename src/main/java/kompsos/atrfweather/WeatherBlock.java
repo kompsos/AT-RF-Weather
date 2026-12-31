@@ -22,6 +22,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.Locale;
+
 /** What both weather radios have in common: a front, a red lamp, a click that switches and a sneaking click that changes the channel. */
 abstract class WeatherBlock extends BaseEntityBlock {
     static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
@@ -84,6 +86,6 @@ abstract class WeatherBlock extends BaseEntityBlock {
 
     /** 162.400 */
     static String megahertz(int khz) {
-        return khz / 1000 + "." + String.format("%03d", khz % 1000);
+        return khz / 1000 + "." + String.format(Locale.ROOT, "%03d", khz % 1000);
     }
 }
