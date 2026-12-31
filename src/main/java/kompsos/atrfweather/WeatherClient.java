@@ -12,7 +12,9 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 /** Writes on the display of the receiver, and keeps radars dark that a computer runs. */
@@ -20,6 +22,11 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 final class WeatherClient {
     /** Letters that fit on the second line. Longer text runs through. */
     private static final int WIDE = 15;
+
+    @SubscribeEvent
+    static void setup(FMLClientSetupEvent event) {
+        if (ModList.get().isLoaded("ponder")) event.enqueueWork(WeatherPonder::register);
+    }
 
     @SubscribeEvent
     static void renderers(EntityRenderersEvent.RegisterRenderers event) {

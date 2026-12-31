@@ -1,0 +1,1 @@
+{ "required": true, "package": "kompsos.atrfweather.selftest.mixin", "compatibilityLevel": "JAVA_21", "client": ["InvisibleWindow"], "injectors": { "defaultRequire": 1 } }

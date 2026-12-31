@@ -3,7 +3,7 @@
 Run from the project folder: python tools/make_assets.py <folder of the AT/RF source code>
 It draws with AT/RF's own tools, so that both mods look alike. Needs Pillow.
 """
-import json, sys
+import gzip, json, struct, sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -109,7 +109,23 @@ def suite(g):
     g.art(3, 9, ("..r..bb..", ".r..bb..r", ".r.bbbb.r", "r....b.r.", "....b...."), {"b": bolt, "r": rain})
 
 
+def floor():
+    """The floor that all animated explanations share, as a structure file: nine by nine blocks in two colors."""
+    def text(s): return struct.pack(">H", len(s)) + s.encode()
+    def tag(kind, name): return bytes([kind]) + text(name)
+    def ints(name, *values): return tag(9, name) + struct.pack(">bi", 3, len(values)) + struct.pack(f">{len(values)}i", *values)
+    n = 9
+    out = tag(10, "") + tag(3, "DataVersion") + struct.pack(">i", 3955) + ints("size", n, 1, n) + tag(9, "entities") + struct.pack(">bi", 0, 0)
+    out += tag(9, "palette") + struct.pack(">bi", 10, 2) + b"".join(tag(8, "Name") + text(f"minecraft:{c}_concrete") + b"\0" for c in ("white", "light_gray"))
+    out += tag(9, "blocks") + struct.pack(">bi", 10, n * n)
+    out += b"".join(ints("pos", x, 0, z) + tag(3, "state") + struct.pack(">i", (x + z) % 2) + b"\0" for x in range(n) for z in range(n)) + b"\0"
+    path = ASSETS / "ponder/floor.nbt"
+    path.parent.mkdir(exist_ok=True)
+    path.write_bytes(gzip.compress(out, mtime=0))
+
+
 def main():
+    floor()
     art.Atlas = Atlas
     art.disc("weather_suite", (54, 116, 190), (-30, -4, 12), suite)
     art.part("davistone_stormstick", (1.1, 0.42, 3.1), 3.6, stormstick)
@@ -146,7 +162,7 @@ def main():
         "message.atrf_weather.receiver_off": "Off (%s MHz)",
         "message.atrf_weather.receiver_on": "Listening on %s MHz",
         "message.atrf_weather.receiver_standby": "Standby on %s MHz: only warnings are heard",
-    })
+    } | json.loads((RES.parent.parent.parent / "tools/ponder-texts.json").read_text(encoding="utf-8")))
 
 
 main()

@@ -40,6 +40,10 @@ The broadcasts are made from the weather in the game, not from the internet.
 
 `weather forecast` needs a server processor, at least 64 MB of memory and a radar. It compares two radar pictures, moves the rain on in eight slightly different ways and counts how many of them bring rain. `weather forecast auto &` repeats it every two minutes. It looks ten minutes ahead and is only roughly right: it knows nothing of storms that have not formed yet, or of rain beyond the radar.
 
+## Animated explanations
+
+If the Ponder mod is there, hold its key (W) over the transmitter, the receiver, the stick, the disc, a radar or a weather station to see how they are used.
+
 ## Build
 
 Put `atrf-0.17.1.jar` and `pmweather-1.21.1-0.17.24-alpha.jar` into `libs`, then:
@@ -47,5 +51,6 @@ Put `atrf-0.17.1.jar` and `pmweather-1.21.1-0.17.24-alpha.jar` into `libs`, then
     gradlew build        makes build/libs/atrf_weather-0.4.0.jar and tries the programs on an emulated computer
     gradlew runClient    starts the game with all three mods
     gradlew runCheck     tries the parts on a server without a window
+    tools/selftest.sh    plays the animated explanations in the real game, in a window that is never shown
 
 `python tools/make_assets.py <AT/RF source folder>` draws the textures and models again.
