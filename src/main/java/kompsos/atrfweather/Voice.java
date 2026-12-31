@@ -195,8 +195,9 @@ final class Voice {
         final short[] out = new short[Tone.TICK];
         for (int i = 0; i < out.length; i++) {
             if (left <= 0) {
-                now = waiting.isEmpty() ? SILENCE : waiting.poll();
-                left = now.time * Tone.RATE / 1000;
+                final boolean over = waiting.isEmpty();
+                now = over ? SILENCE : waiting.poll();
+                left = over ? 0 : now.time * Tone.RATE / 1000; // Silence after the last sound must not count as speech.
             }
             left--;
             spoken++;
