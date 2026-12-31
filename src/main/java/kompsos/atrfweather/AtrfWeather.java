@@ -13,8 +13,11 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -62,7 +65,11 @@ public final class AtrfWeather {
         return ResourceLocation.fromNamespaceAndPath(ID, path);
     }
 
-    public AtrfWeather(IEventBus bus) {
+    public AtrfWeather(IEventBus bus, ModContainer mod) {
+        mod.registerConfig(ModConfig.Type.SERVER, ChunkKeeper.CONFIG);
+        bus.addListener((RegisterTicketControllersEvent event) -> event.register(ChunkKeeper.TICKETS));
+        NeoForge.EVENT_BUS.addListener(ChunkKeeper::onTick);
+        NeoForge.EVENT_BUS.addListener(ChunkKeeper::onServerStopped);
         BLOCKS.register(bus);
         ITEMS.register(bus);
         BLOCK_ENTITIES.register(bus);
@@ -72,5 +79,6 @@ public final class AtrfWeather {
         NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> Site.tickAll());
         NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> Site.forget());
         if (Boolean.getBoolean("atrfweather.check")) Check.start(bus);
+        if (Boolean.getBoolean("atrfweather.loadedCheck")) LoadedCheck.start(bus);
     }
 }

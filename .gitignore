@@ -10,3 +10,4 @@ run-jartest/
 untested/
 libs/
 run-check/
+run-loadedcheck/

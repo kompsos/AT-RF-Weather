@@ -2,7 +2,7 @@
 
 Connects [AT/RF](https://github.com/kompsos/AT-RF) computers and radios to ProtoManly's Weather. Minecraft 1.21.1, NeoForge.
 
-It needs both mods: AT/RF 0.17.0 or newer and ProtoManly's Weather 0.17.24-alpha or newer. It only calls them. It contains nothing of either.
+It needs both mods: AT/RF 0.17.0 or newer and exactly ProtoManly's Weather 0.17.24-alpha, because other versions may work differently inside. It only calls them. It contains nothing of either.
 
 ## Weather on a computer
 
@@ -34,6 +34,8 @@ A radar and weather station for the USB socket of a computer, made for a laptop 
 - **Crownstone FM-100**: a transmitter. It reads the weather, warnings and the forecast aloud on one of the seven weather channels, 162.400 to 162.550 MHz, all day. A warning starts with data bursts and a tone. Click: on or off. Sneak and click: next channel. From a computer: `weather say Hello`, or type on the Radio page.
 - **Midlandia WR-120**: a receiver. Click: off, on, or standby, where only warnings are heard. It shows the text, its lamp lights and it gives a redstone signal during a warning. Other AT/RF radios can hear the station too.
 
+A transmitter that is on keeps its chunk loaded while nobody is near, also right after the server starts. `chunks.keepLoaded = false` in `atrf_weather-server.toml` turns that off.
+
 The broadcasts are made from the weather in the game, not from the internet.
 
 ## Forecast
@@ -51,6 +53,7 @@ Put `atrf-0.18.0.jar` and `pmweather-1.21.1-0.17.24-alpha.jar` into `libs`, then
     gradlew build        makes build/libs/atrf_weather-0.5.0.jar and tries the programs on an emulated computer
     gradlew runClient    starts the game with all three mods
     gradlew runCheck     tries the parts on a server without a window
+    tools/loadedcheck.sh restarts a server without players and checks that what is on keeps running
     tools/selftest.sh    plays the animated explanations in the real game, in a window that is never shown
 
 `python tools/make_assets.py <AT/RF source folder>` draws the textures and models again.

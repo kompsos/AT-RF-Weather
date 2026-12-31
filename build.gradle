@@ -42,6 +42,12 @@ neoForge {
             gameDirectory = project.file('run-check')
             systemProperty 'atrfweather.check', 'true'
         }
+        // Switches things on far away from everything, stops, and looks after a restart whether they still run. See tools/loadedcheck.sh.
+        loadedCheck {
+            type = 'gameTestServer'
+            gameDirectory = project.file('run-loadedcheck')
+            systemProperty 'atrfweather.loadedCheck', 'true'
+        }
         // Plays the animated explanations in the real game, in a window that is never shown. See tools/selftest.sh.
         selfTest {
             client()
@@ -80,13 +86,13 @@ test {
     testLogging { showStandardStreams = true; exceptionFormat = 'full' }
 }
 
-['run', 'run-check', 'run-selftest'].each { dir ->
+['run', 'run-check', 'run-loadedcheck', 'run-selftest'].each { dir ->
     var task = tasks.register("otherMods_${dir.replace('-', '_')}", Sync) {
         from others
-        if (dir != 'run-check') from configurations.ponder
+        if (!(dir in ['run-check', 'run-loadedcheck'])) from configurations.ponder
         into "${dir}/mods"
     }
-    tasks.matching { it.name == [run: 'runClient', 'run-check': 'runCheck', 'run-selftest': 'runSelfTest'][dir] }.configureEach { dependsOn task }
+    tasks.matching { it.name == [run: 'runClient', 'run-check': 'runCheck', 'run-loadedcheck': 'runLoadedCheck', 'run-selftest': 'runSelfTest'][dir] }.configureEach { dependsOn task }
 }
 
 var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {

@@ -75,6 +75,7 @@ public final class TransmitterBlockEntity extends BlockEntity {
 
     void tick() {
         if (!on) return;
+        ChunkKeeper.hold(this);
         final long now = level.getGameTime();
         final Site site = Site.of((ServerLevel) level, worldPosition);
         if (now % 20 == 0) warn(site);
