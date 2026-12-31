@@ -96,7 +96,7 @@ public final class WeatherPonder implements PonderPlugin {
     // ---------------------------------------------------------------- the scenes
 
     private static void radio(SceneBuilder scene, SceneBuildingUtil util) {
-        final Stage stage = new Stage(scene, util, "radio", "The weather on the radio", 5, 1.15F);
+        final Stage stage = new Stage(scene, util, "radio", "The weather on the radio", 5, 1.05F);
         final BlockPos station = new BlockPos(4, 1, 2), radio = new BlockPos(1, 1, 1), lamp = new BlockPos(1, 1, 2);
         stage.put(station, AtrfWeather.TRANSMITTER.get().defaultBlockState().setValue(WeatherBlock.FACING, Direction.NORTH))
                 .put(radio, AtrfWeather.RECEIVER.get().defaultBlockState().setValue(WeatherBlock.FACING, Direction.NORTH))
@@ -135,7 +135,7 @@ public final class WeatherPonder implements PonderPlugin {
     }
 
     private static void computer(SceneBuilder scene, SceneBuildingUtil util) {
-        final Stage stage = new Stage(scene, util, "computer", "A radar on a computer", 5, 1.15F);
+        final Stage stage = new Stage(scene, util, "computer", "A radar on a computer", 5, 1.05F);
         final BlockPos desk = new BlockPos(1, 1, 1), computer = new BlockPos(2, 1, 1), radar = new BlockPos(4, 1, 3), port = new BlockPos(4, 1, 2);
         stage.desk(computer, desk).put(radar, ModBlocks.RADAR.get().defaultBlockState())
                 .put(port, AtRf.SERIAL_PORT.get().defaultBlockState().setValue(SerialPortBlock.FACING, Direction.NORTH)).ready();
