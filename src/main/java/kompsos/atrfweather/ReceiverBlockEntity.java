@@ -34,6 +34,8 @@ public final class ReceiverBlockEntity extends BlockEntity {
     private int khz = TransmitterBlockEntity.LOWEST, mode, strength;
     private long heardAt;
     private String warning = "", said = "";
+    /** All of the lines, for a computer that asks in every tick. */
+    private String heard = "";
     /** What the display shows. The players see it too. */
     private String display = "";
 
@@ -70,7 +72,7 @@ public final class ReceiverBlockEntity extends BlockEntity {
 
     /** The last sentences, for a computer. */
     String heard() {
-        return lines.isEmpty() ? "" : String.join("\n", lines) + "\n";
+        return heard;
     }
 
     void tick() {
@@ -98,12 +100,14 @@ public final class ReceiverBlockEntity extends BlockEntity {
         final String[] parts = frame.split("\\|", 4);
         if (!frame.startsWith(MARK) || parts.length < 4) return;
         heardAt = now;
-        warning = parts[1].equals("-") ? "" : parts[2].substring(0, Math.min(40, parts[2].length()));
+        final String title = WeatherDevice.clean(parts[2]); // Any computer with a radio can send this, and every player near here sees it.
+        warning = parts[1].equals("-") ? "" : title.substring(0, Math.min(40, title.length()));
         final String line = WeatherDevice.clean(parts[3]);
         if (line.isEmpty() || line.equals(said)) return;
         said = line;
         lines.add(line);
         if (lines.size() > 40) lines.poll();
+        heard = String.join("\n", lines) + "\n";
     }
 
     @Override

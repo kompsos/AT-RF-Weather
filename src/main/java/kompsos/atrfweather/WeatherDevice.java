@@ -59,7 +59,7 @@ final class WeatherDevice implements ComputerAddon.Device {
     }
 
     private String alerts() {
-        final Site site = radar != null ? radar : station;
+        final Site eye = radar, site = eye != null ? eye : station; // The game may change both at any moment.
         return site == null ? "" : site.warnings;
     }
 
