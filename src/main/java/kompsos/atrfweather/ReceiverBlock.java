@@ -1,5 +1,6 @@
 package kompsos.atrfweather;
 
+import kompsos.atrf.block.Spot;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -45,7 +46,7 @@ public final class ReceiverBlock extends WeatherBlock {
 
     @Override
     Component use(Level level, BlockPos pos, boolean sneaking) {
-        if (!(level.getBlockEntity(pos) instanceof ReceiverBlockEntity radio)) return Component.empty();
+        if (!(Spot.at(level, pos) instanceof ReceiverBlockEntity radio)) return Component.empty();
         if (sneaking) radio.nextChannel();
         else radio.nextMode();
         return Component.translatable("message.atrf_weather.receiver_" + radio.mode(), megahertz(radio.khz()));

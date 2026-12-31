@@ -1,5 +1,6 @@
 package kompsos.atrfweather;
 
+import kompsos.atrf.block.Spot;
 import kompsos.atrf.api.ComputerAddon;
 import kompsos.atrf.vm.HostFiles;
 import kompsos.atrf.vm.Part;
@@ -89,12 +90,12 @@ final class WeatherDevice implements ComputerAddon.Device {
         for (int port = 0; port < computer.ports(); port++) {
             final BlockPos at = computer.device(port);
             if (at == null || !computer.level().isLoaded(at)) continue;
-            final BlockState block = computer.level().getBlockState(at);
-            final BlockEntity entity = block.hasBlockEntity() ? computer.level().getBlockEntity(at) : null;
+            final BlockState block = Spot.state(computer.level(), at);
+            final BlockEntity entity = block.hasBlockEntity() ? Spot.at(computer.level(), at) : null;
             if (entity instanceof TransmitterBlockEntity t && sender == null) sender = t;
             if (entity instanceof ReceiverBlockEntity r && receiver == null) receiver = r;
             if (!Site.isInstrument(block)) continue;
-            final Site site = Site.of(computer.level(), at);
+            final Site site = Site.of(computer.level(), Spot.block(at));
             if (Site.isRadar(block)) {
                 if (eye == null) eye = site;
             } else if (entity instanceof TransmitterBlockEntity) spare = site;

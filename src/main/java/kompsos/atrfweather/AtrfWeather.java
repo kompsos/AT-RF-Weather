@@ -1,5 +1,6 @@
 package kompsos.atrfweather;
 
+import kompsos.atrf.block.PlacedItem;
 import kompsos.atrf.api.ComputerAddon;
 import kompsos.atrf.api.SoftwareDisc;
 import kompsos.atrf.api.UsbDevice;
@@ -7,6 +8,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -41,9 +43,13 @@ public final class AtrfWeather {
         return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.5f).sound(SoundType.METAL).noOcclusion();
     }
 
+    private static DeferredItem<BlockItem> placed(DeferredBlock<?> block) {
+        return ITEMS.registerItem(block.getId().getPath(), p -> new PlacedItem(block.get(), p), new Item.Properties());
+    }
+
     public static final DeferredBlock<TransmitterBlock> TRANSMITTER = BLOCKS.registerBlock("crownstone_fm100", TransmitterBlock::new, metal());
     public static final DeferredBlock<ReceiverBlock> RECEIVER = BLOCKS.registerBlock("midlandia_wr120", ReceiverBlock::new, metal());
-    public static final DeferredItem<BlockItem> TRANSMITTER_ITEM = ITEMS.registerSimpleBlockItem(TRANSMITTER), RECEIVER_ITEM = ITEMS.registerSimpleBlockItem(RECEIVER);
+    public static final DeferredItem<BlockItem> TRANSMITTER_ITEM = placed(TRANSMITTER), RECEIVER_ITEM = placed(RECEIVER);
     public static final DeferredItem<SoftwareDisc> SUITE = ITEMS.registerItem("weather_suite", p -> new SoftwareDisc(p, Suite.files()));
     /** A small radar and weather station for the USB socket. A laptop runs half as long with it. */
     public static final DeferredItem<UsbDevice> STICK = ITEMS.registerItem("davistone_stormstick", p -> new UsbDevice(p, "Davistone StormStick", 100));

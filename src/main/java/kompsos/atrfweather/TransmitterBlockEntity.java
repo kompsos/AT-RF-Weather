@@ -1,5 +1,6 @@
 package kompsos.atrfweather;
 
+import kompsos.atrf.block.Spot;
 import kompsos.atrf.radio.Air;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -77,7 +78,7 @@ public final class TransmitterBlockEntity extends BlockEntity {
         if (!on) return;
         ChunkKeeper.hold(this);
         final long now = level.getGameTime();
-        final Site site = Site.of((ServerLevel) level, worldPosition);
+        final Site site = Site.of((ServerLevel) level, Spot.block(worldPosition));
         if (now % 20 == 0) warn(site);
         if (!announcer.busy()) read(site);
         final short[] sound = announcer.tick();

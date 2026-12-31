@@ -1,5 +1,6 @@
 package kompsos.atrfweather;
 
+import kompsos.atrf.block.Spot;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -33,7 +34,7 @@ public final class TransmitterBlock extends WeatherBlock {
 
     @Override
     Component use(Level level, BlockPos pos, boolean sneaking) {
-        if (!(level.getBlockEntity(pos) instanceof TransmitterBlockEntity station)) return Component.empty();
+        if (!(Spot.at(level, pos) instanceof TransmitterBlockEntity station)) return Component.empty();
         if (sneaking) station.tune(station.khz() + 25);
         else station.on(!station.on());
         return Component.translatable(station.on() ? "message.atrf_weather.station_on" : "message.atrf_weather.station_off", station.call(), megahertz(station.khz()));

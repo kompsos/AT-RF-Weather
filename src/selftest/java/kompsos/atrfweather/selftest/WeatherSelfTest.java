@@ -74,6 +74,8 @@ public final class WeatherSelfTest {
         GAME.getSingleplayerServer().execute(() -> GAME.getSingleplayerServer().getPlayerList().getPlayers().getFirst().connection.teleport(x, y, z, yaw, pitch));
     }
 
+    private static final int START = 340;
+
     private void tick() throws Exception {
         if (GAME.level == null || GAME.player == null || ticks == 0 && GAME.screen != null) return;
         ticks++;
@@ -107,12 +109,25 @@ public final class WeatherSelfTest {
             if (step == 0) GAME.player.getInventory().selected = item;
             if (step == 19) picture("w3-hand-" + item);
         }
-        if (ticks < 290) return;
+        if (ticks == 286) { // A second radio on top of the first one, in the same block.
+            look(18.5, -60.6, 18, 0, 20);
+            GAME.player.getInventory().selected = 3;
+        }
+        if (ticks == 292) GAME.options.keyShift.setDown(true);
+        if (ticks == 305) GAME.options.keyShift.setDown(false);
+        if (ticks == 300) GAME.gameMode.useItemOn(GAME.player, net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(
+                new net.minecraft.world.phys.Vec3(SPOT.getX() - 1.5, SPOT.getY() + 6 / 16.0, SPOT.getZ() + 0.5), Direction.UP, SPOT.west(2), false));
+        if (ticks == 330) {
+            picture("w4-shared");
+            final int pieces = GAME.level.getBlockEntity(SPOT.west(2)) instanceof kompsos.atrf.block.SharedBlockEntity shared ? shared.pieces().size() : 0;
+            if (pieces != 2) throw new IllegalStateException("The radios don't share a block: " + pieces);
+        }
+        if (ticks < START) return;
         if (System.getenv("ATRF_STORM") != null) {
-            storm(ticks - 290);
+            storm(ticks - START);
             return;
         }
-        if (ticks == 290) compile();
+        if (ticks == START) compile();
         if (!played()) return;
         final String missing = texts();
         end(missing == null ? "ALL PASSED" : "FAILED: the language file doesn't have " + missing);

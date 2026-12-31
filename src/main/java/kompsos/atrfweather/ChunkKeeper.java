@@ -1,10 +1,13 @@
 package kompsos.atrfweather;
 
+import kompsos.atrf.block.SharedBlockEntity;
+import kompsos.atrf.block.Spot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.common.world.chunk.TicketController;
 import net.neoforged.neoforge.common.world.chunk.TicketHelper;
@@ -38,7 +41,14 @@ final class ChunkKeeper {
     /** A transmitter that is on says so in every tick. */
     static void hold(TransmitterBlockEntity station) {
         final ServerLevel level = (ServerLevel) station.getLevel();
-        if (level.getGameTime() % EVERY == 0 && KEEP_LOADED.get() && in(level).add(station.getBlockPos())) force(level, station.getBlockPos(), true);
+        final BlockPos pos = Spot.block(station.getBlockPos());
+        if (level.getGameTime() % EVERY == 0 && KEEP_LOADED.get() && in(level).add(pos)) force(level, pos, true);
+    }
+
+    /** Whether a transmitter there is on, also when it shares its block with something else. */
+    private static boolean sends(BlockEntity entity) {
+        if (entity instanceof SharedBlockEntity shared) return shared.pieces().stream().anyMatch(piece -> sends(piece.entity));
+        return entity instanceof TransmitterBlockEntity station && station.on();
     }
 
     /** The world tells what was held when it was saved, before it loads these chunks again. */
@@ -54,7 +64,7 @@ final class ChunkKeeper {
         if (event.getServer().getTickCount() % EVERY != 0) return;
         for (ServerLevel level : event.getServer().getAllLevels()) in(level).removeIf(pos -> {
             if (!level.isLoaded(pos)) return false; // Still on its way after a start.
-            if (KEEP_LOADED.get() && level.getBlockEntity(pos) instanceof TransmitterBlockEntity station && station.on()) return false;
+            if (KEEP_LOADED.get() && sends(level.getBlockEntity(pos))) return false;
             force(level, pos, false);
             return true;
         });

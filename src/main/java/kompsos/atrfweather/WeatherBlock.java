@@ -1,5 +1,6 @@
 package kompsos.atrfweather;
 
+import kompsos.atrf.block.Spot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -25,7 +26,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.Locale;
 
 /** What both weather radios have in common: a front, a red lamp, a click that switches and a sneaking click that changes the channel. */
-abstract class WeatherBlock extends BaseEntityBlock {
+abstract class WeatherBlock extends BaseEntityBlock implements Spot.Shareable {
     static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     /** The red lamp is on because there is a warning. */
     static final BooleanProperty WARNING = BooleanProperty.create("warning");
@@ -80,8 +81,8 @@ abstract class WeatherBlock extends BaseEntityBlock {
 
     /** Switches the lamp, and tells redstone about it. */
     static void lamp(Level level, BlockPos pos, boolean on) {
-        final BlockState state = level.getBlockState(pos);
-        if (state.getBlock() instanceof WeatherBlock && state.getValue(WARNING) != on) level.setBlock(pos, state.setValue(WARNING, on), UPDATE_ALL);
+        final BlockState state = Spot.state(level, pos);
+        if (state.getBlock() instanceof WeatherBlock && state.getValue(WARNING) != on) Spot.set(level, pos, state.setValue(WARNING, on), UPDATE_ALL);
     }
 
     /** 162.400 */
