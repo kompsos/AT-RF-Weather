@@ -35,6 +35,6 @@ Connects ProtoManly's Weather to AT/RF: radar, storms and forecasts on computers
 [[dependencies.${mod_id}]]
     modId="pmweather"
     type="required"
-    versionRange="[0.17.24-alpha,)"
+    versionRange="[0.17.24-alpha,0.17.24]"
     ordering="AFTER"
     side="BOTH"
