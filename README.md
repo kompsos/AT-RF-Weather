@@ -1,6 +1,6 @@
 # AT/RF Weather
 
-Connects [AT/RF](https://github.com/kompsos) computers and radios to ProtoManly's Weather. Minecraft 1.21.1, NeoForge.
+Connects [AT/RF](https://github.com/kompsos/AT-RF) computers and radios to ProtoManly's Weather. Minecraft 1.21.1, NeoForge.
 
 It needs both mods: AT/RF 0.17.0 or newer and ProtoManly's Weather 0.17.24-alpha or newer. It only calls them. It contains nothing of either.
 
@@ -42,7 +42,7 @@ The broadcasts are made from the weather in the game, not from the internet.
 
 ## Build
 
-Put `atrf-0.17.0.jar` and `pmweather-1.21.1-0.17.24-alpha.jar` into `libs`, then:
+Put `atrf-0.17.1.jar` and `pmweather-1.21.1-0.17.24-alpha.jar` into `libs`, then:
 
     gradlew build        makes build/libs/atrf_weather-0.4.0.jar and tries the programs on an emulated computer
     gradlew runClient    starts the game with all three mods
