@@ -164,5 +164,7 @@ def main():
         "message.atrf_weather.receiver_standby": "Standby on %s MHz: only warnings are heard",
     } | json.loads((RES.parent.parent.parent / "tools/ponder-texts.json").read_text(encoding="utf-8")))
 
+    art.fit()
+
 
 main()
