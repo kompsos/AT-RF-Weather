@@ -446,15 +446,15 @@ static void radio_page(int news) {
 	}
 	if (!(news & (ALL | HEARD))) return;
 	blank();
-	bottom("Type a message and press Enter. An empty one takes it away. Esc leaves");
 	if (sscanf(t, "%7s %d %7s", state, &khz, call) == 3) {
+		bottom("Type a message and press Enter. An empty one takes it away. Esc leaves");
 		sprintf(s, "Station %s on %d.%03d MHz is %s", call, khz / 1000, khz % 1000, state); text(16, y + 2, WHITE, CLEAR, s);
 		button(screen_w - 210, y, 90, strcmp(state, "on") ? "Switch on" : "Switch off", 0); button(screen_w - 112, y, 90, "Channel", 0);
 		y += 30;
 		text(16, y, GRAY, CLEAR, "Message that is read in every round:"); y += 20;
 		message(y);
 		y += 32;
-	} else { text(16, y, GRAY, CLEAR, "No weather transmitter on a serial port."); y += 24; }
+	} else { bottom("1 to 5 or a click: other pages. Esc leaves"); text(16, y, GRAY, CLEAR, "No weather transmitter on a serial port."); y += 24; }
 	if (sscanf(r, "%d", &khz) == 1) {
 		char *p = heard;
 		int room = (screen_h - 24 - y - 20) / 16, n = 0;

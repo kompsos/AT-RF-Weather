@@ -108,10 +108,81 @@ public final class WeatherSelfTest {
             if (step == 19) picture("w3-hand-" + item);
         }
         if (ticks < 290) return;
+        if (System.getenv("ATRF_STORM") != null) {
+            storm(ticks - 290);
+            return;
+        }
         if (ticks == 290) compile();
         if (!played()) return;
         final String missing = texts();
         end(missing == null ? "ALL PASSED" : "FAILED: the language file doesn't have " + missing);
+    }
+
+    private static final BlockPos LAPTOP = SPOT.offset(-7, 0, 0), PORT = SPOT.west(4).above();
+    private int phase, since;
+
+    /** A laptop on the cable of the radar, with everything from the disc, while a tornado is near. Pictures of each page. */
+    private void storm(int t) throws Exception {
+        final var level = GAME.getSingleplayerServer().overworld();
+        if (t == 0) GAME.getSingleplayerServer().execute(() -> {
+            level.setBlockAndUpdate(LAPTOP, kompsos.atrf.AtRf.LAPTOP.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.NORTH).setValue(kompsos.atrf.block.LaptopBlock.OPEN, true));
+            level.setBlockAndUpdate(PORT, kompsos.atrf.AtRf.SERIAL_PORT.get().defaultBlockState().setValue(kompsos.atrf.block.SerialPortBlock.FACING, Direction.UP));
+            final var weather = (dev.protomanly.pmweather.weather.WeatherHandlerServer) dev.protomanly.pmweather.event.GameBusEvents.MANAGERS.get(level.dimension());
+            final var storm = dev.protomanly.pmweather.weather.storms.StormTypes.SUPERCELL.create(
+                    new dev.protomanly.pmweather.weather.storms.StormSpawnProperties(weather, level, SPOT.offset(420, 0, 260).getCenter(), null));
+            storm.stage = storm.maxStage = 3;
+            storm.windspeed = storm.maxWindspeed = 150;
+            storm.width = storm.maxWidth = 100;
+            storm.velocity = net.minecraft.world.phys.Vec3.ZERO;
+            storm.initFirstTime();
+            storm.calcRain();
+            weather.addStorm(storm);
+        });
+        if (t < 20) return;
+        if (t > 12000) throw new IllegalStateException("Not past phase " + phase);
+        final java.util.function.Consumer<java.util.function.Consumer<kompsos.atrf.block.ComputerBlockEntity>> server = what ->
+                GAME.getSingleplayerServer().execute(() -> what.accept((kompsos.atrf.block.ComputerBlockEntity) level.getBlockEntity(LAPTOP)));
+        final var shown = (kompsos.atrf.block.ComputerBlockEntity) GAME.level.getBlockEntity(LAPTOP);
+        if (t == 20) server.accept(laptop -> {
+            laptop.plug(0, PORT);
+            laptop.pressPower();
+        });
+        since++;
+        final String text = shown.screen.text();
+        final boolean graphics = shown.screen.graphics();
+        final String type = switch (phase) {
+            case 0 -> graphics ? "\033[21~" : null;
+            case 1 -> !graphics && text.contains("minestone:~#") ? "clear; sh /drives/cd/install all\n" : null;
+            case 2 -> text.contains("Installed: ") ? "clear; weather now; weather storms; weather alerts\n" : null;
+            case 3 -> since > 1200 ? "clear; weather now; weather storms; weather alerts\n" : null;
+            case 4 -> since > 60 ? "weather\n" : null;
+            case 5 -> since > 200 ? "2" : null;
+            case 6 -> since > 100 ? "v" : null;
+            case 7 -> since > 100 ? "3" : null;
+            case 8 -> since > 100 ? "4" : null;
+            case 9 -> since > 100 ? "5" : null;
+            case 10 -> since > 100 ? "1" : null;
+            default -> null;
+        };
+        if (phase == 3 && since == 1150) GAME.player.getInventory().selected = 8;
+        if (phase == 3 && since == 1150) look(18.7 - 5, -60, 17.6, -60, -5);
+        if (phase == 3 && since == 1198) picture("s-0-outside");
+        if (phase == 4 && since == 5) {
+            look(LAPTOP.getX() + 0.5, -60, LAPTOP.getZ() - 1.2, 0, 35);
+            GAME.setScreen(new kompsos.atrf.client.ComputerScreen(shown, shown));
+        }
+        if (type == null) {
+            if (phase == 11 && since == 60) GAME.setScreen(null);
+            if (phase == 11 && since == 100) picture("s-9-in-world");
+            if (phase == 11 && since == 110) end("ALL PASSED");
+            return;
+        }
+        if (phase >= 4) picture("s-" + (phase - 3 > 9 ? "x" : phase - 3));
+        System.out.println("STORM " + phase + " after " + since + "\n" + text);
+        if (phase == 0) server.accept(laptop -> laptop.setPart(laptop.discSlot(), AtrfWeather.SUITE.toStack()));
+        server.accept(laptop -> laptop.typeOnKeyboard(type.getBytes()));
+        phase++;
+        since = 0;
     }
 
     private void compile() {
