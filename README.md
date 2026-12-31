@@ -46,9 +46,9 @@ If the Ponder mod is there, hold its key (W) over the transmitter, the receiver,
 
 ## Build
 
-Put `atrf-0.17.1.jar` and `pmweather-1.21.1-0.17.24-alpha.jar` into `libs`, then:
+Put `atrf-0.18.0.jar` and `pmweather-1.21.1-0.17.24-alpha.jar` into `libs`, then:
 
-    gradlew build        makes build/libs/atrf_weather-0.4.0.jar and tries the programs on an emulated computer
+    gradlew build        makes build/libs/atrf_weather-0.5.0.jar and tries the programs on an emulated computer
     gradlew runClient    starts the game with all three mods
     gradlew runCheck     tries the parts on a server without a window
     tools/selftest.sh    plays the animated explanations in the real game, in a window that is never shown
