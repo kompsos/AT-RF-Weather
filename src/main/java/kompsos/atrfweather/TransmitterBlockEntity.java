@@ -21,6 +21,9 @@ public final class TransmitterBlockEntity extends BlockEntity {
     private static final double POWER = 20, GAIN = 6;
     /** A forecast is read for this many ticks, then it is too old. */
     private static final int FRESH = 6000;
+    static final String TEST = "WEEKLY TEST";
+    /** The test is on every seventh day, at eleven. When a warning is on the air then, there is time for it until one. */
+    private static final int WEEK = 7, ELEVEN = 5000, ONE = 7000;
 
     private final Announcer announcer = new Announcer();
     private Air.Antenna antenna;
@@ -30,6 +33,9 @@ public final class TransmitterBlockEntity extends BlockEntity {
     private long forecastAt;
     private Set<String> warned = new HashSet<>();
     private Alert first;
+    /** The day of the last weekly test, and whether there is one right now. */
+    private long tested = -1;
+    private boolean testing;
 
     public TransmitterBlockEntity(BlockPos pos, BlockState state) {
         super(AtrfWeather.TRANSMITTER_ENTITY.get(), pos, state);
@@ -53,6 +59,7 @@ public final class TransmitterBlockEntity extends BlockEntity {
         if (this.on == on) return;
         this.on = on;
         announcer.stop();
+        testing = false;
         warned.clear();
         if (!on) WeatherBlock.lamp(level, worldPosition, false);
         setChanged();
@@ -80,11 +87,13 @@ public final class TransmitterBlockEntity extends BlockEntity {
         final long now = level.getGameTime();
         final Site site = Site.of((ServerLevel) level, Spot.block(worldPosition));
         if (now % 20 == 0) warn(site);
+        if (!announcer.busy()) testing = false;
+        test(site);
         if (!announcer.busy()) read(site);
         final short[] sound = announcer.tick();
         if (antenna == null) antenna = new Air.Antenna(level, worldPosition.getX() + 0.5, worldPosition.getY() + 1.8, worldPosition.getZ() + 0.5, GAIN, Double.NaN);
         final List<byte[]> frames = now % 10 != 0 ? List.of()
-                : List.of((ReceiverBlockEntity.MARK + (first == null ? "-|" : first.code() + "|" + first.title()) + "|" + announcer.line()).getBytes(StandardCharsets.UTF_8));
+                : List.of((ReceiverBlockEntity.MARK + (first == null ? "-|" : first.code() + "|" + first.title()) + "|" + (testing ? TEST : announcer.line())).getBytes(StandardCharsets.UTF_8));
         Air.WORLD.send(now, new Air.Emission(antenna, khz, Air.Mode.FM, POWER, new Air.Burst(sound, this, frames), null));
     }
 
@@ -100,8 +109,9 @@ public final class TransmitterBlockEntity extends BlockEntity {
         warned = keys;
         if (!fresh.isEmpty()) {
             announcer.stop();
+            testing = false;
             for (Alert a : fresh) {
-                announcer.data("ZCZC-WXR-" + a.code() + "-000000+0015-" + call() + "-");
+                announcer.data(header(a.code(), level.getDayTime(), call()));
                 announcer.warningTone();
                 announcer.say("The weather service has issued a " + a.title() + " for this area. " + a.text());
                 announcer.say(a.title() + ". " + a.text());
@@ -111,6 +121,25 @@ public final class TransmitterBlockEntity extends BlockEntity {
             announcer.stop();
             announcer.say("The weather warning for this area has ended.");
         }
+    }
+
+    /** What a warning starts with: who sends it, what it is, for how long, since when, and the station. The time is that of the world. */
+    static String header(String code, long time, String call) {
+        final long day = Math.floorDiv(time + 6000, 24000L), clock = Math.floorMod(time + 6000, 24000L);
+        return String.format(java.util.Locale.ROOT, "ZCZC-WXR-%s-000000+0015-%03d%02d%02d-%s/MC-", code, day % 365 + 1, clock / 1000, clock % 1000 * 60 / 1000, call);
+    }
+
+    /** Once a week the station shows that it works. Receivers that wait for warnings stay silent. */
+    private void test(Site site) {
+        final long day = level.getDayTime() / 24000, clock = level.getDayTime() % 24000;
+        if (day == tested || day % WEEK != WEEK - 1 || clock < ELEVEN || clock >= ONE || !site.alerts.isEmpty()) return;
+        tested = day;
+        testing = true;
+        setChanged();
+        announcer.stop();
+        announcer.data(header("RWT", level.getDayTime(), call()));
+        announcer.say("This is the weekly test of this weather radio station, and there is no danger.");
+        announcer.data("NNNN");
     }
 
     private void read(Site site) {
@@ -164,6 +193,7 @@ public final class TransmitterBlockEntity extends BlockEntity {
         tag.putString("forecast", forecast);
         tag.putLong("forecast_at", forecastAt);
         tag.putString("message", message);
+        tag.putLong("tested", tested);
     }
 
     @Override
@@ -174,5 +204,6 @@ public final class TransmitterBlockEntity extends BlockEntity {
         forecast = tag.getString("forecast");
         forecastAt = tag.getLong("forecast_at");
         message = tag.getString("message");
+        tested = tag.contains("tested") ? tag.getLong("tested") : -1;
     }
 }

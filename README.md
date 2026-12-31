@@ -31,7 +31,7 @@ A radar and weather station for the USB socket of a computer, made for a laptop 
 
 ## Weather radio
 
-- **Crownstone FM-100**: a transmitter. It reads the weather, warnings and the forecast aloud on one of the seven weather channels, 162.400 to 162.550 MHz, all day. A warning starts with data bursts and a tone. Click: on or off. Sneak and click: next channel. From a computer: `weather say Hello`, or type on the Radio page.
+- **Crownstone FM-100**: a transmitter. It reads the weather, warnings and the forecast aloud on one of the seven weather channels, 162.400 to 162.550 MHz, all day. A warning starts with data bursts and a tone. Every seventh day at about 11 in the morning there is a short weekly test, which doesn't wake receivers on standby. Click: on or off. Sneak and click: next channel. From a computer: `weather say Hello`, or type on the Radio page.
 - **Midlandia WR-120**: a receiver. Click: off, on, or standby, where only warnings are heard. It shows the text, its lamp lights and it gives a redstone signal during a warning. Other AT/RF radios can hear the station too.
 
 A transmitter that is on keeps its chunk loaded while nobody is near, also right after the server starts. `chunks.keepLoaded = false` in `atrf_weather-server.toml` turns that off.

@@ -89,7 +89,7 @@ public final class ReceiverBlockEntity extends BlockEntity {
             if (r.strength() > QUIET && (mode == 1 || !warning.isEmpty())) Microphones.speak(level, worldPosition, REACH, packer.pack(r.sound(), LOUD));
         }
         WeatherBlock.lamp(level, worldPosition, !warning.isEmpty());
-        final String shows = mode == 0 ? "" : WeatherBlock.megahertz(khz) + "\n" + (!warning.isEmpty() ? warning : strength <= QUIET ? "NO SIGNAL" : mode == 2 ? "STANDBY" : said);
+        final String shows = mode == 0 ? "" : WeatherBlock.megahertz(khz) + "\n" + (!warning.isEmpty() ? warning : strength <= QUIET ? "NO SIGNAL" : mode == 2 && !said.equals(TransmitterBlockEntity.TEST) ? "STANDBY" : said);
         if (!shows.equals(display)) {
             display = shows;
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);

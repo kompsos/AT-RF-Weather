@@ -58,7 +58,7 @@ final class Announcer {
     }
 
     void warningTone() {
-        waiting.add(new Long(120));
+        waiting.add(new Long(200));
         waiting.add(new Pause(16));
     }
 

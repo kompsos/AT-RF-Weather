@@ -9,7 +9,7 @@ public final class Preview {
     /** A warning and a report as sound with 16 bits, least byte first. */
     public static byte[] station() {
         final Announcer station = new Announcer();
-        station.data("ZCZC-WXR-TOR-000000+0015-WAB42-");
+        station.data("ZCZC-WXR-TOR-000000+0015-0011200-WAB42/MC-");
         station.warningTone();
         station.say("The weather service has issued a Tornado warning for this area. A tornado is 800 blocks to the south west, moving north east at 120 blocks per minute. Take cover now.");
         station.data("NNNN");

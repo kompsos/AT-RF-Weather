@@ -82,8 +82,14 @@ public final class AtrfWeather {
         TABS.register(bus);
         ComputerAddon.ALL.add(WeatherDevice::new);
         NeoForge.EVENT_BUS.addListener(Site::onRightClick);
-        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> Site.tickAll());
-        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> Site.forget());
+        NeoForge.EVENT_BUS.addListener((ServerTickEvent.Post event) -> {
+            Site.tickAll();
+            Lightning.tick();
+        });
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> {
+            Site.forget();
+            Lightning.forget();
+        });
         if (Boolean.getBoolean("atrfweather.check")) Check.start(bus);
         if (Boolean.getBoolean("atrfweather.loadedCheck")) LoadedCheck.start(bus);
     }

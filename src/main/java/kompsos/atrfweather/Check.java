@@ -91,6 +91,32 @@ public final class Check {
         return level.getBlockState(pos) != before;
     }
 
+    private static boolean tested, crashed;
+
+    /** The weekly test before the storm comes, in standby, and lightning. */
+    private static void radio(ServerLevel level, BlockPos at, ReceiverBlockEntity receiver) {
+        if (ticks == 100) {
+            receiver.nextMode();
+            level.setDayTime(6 * 24000 + 4990);
+        }
+        if (ticks > 100 && ticks < 390 && receiver.display().contains(TransmitterBlockEntity.TEST)) {
+            tested = true;
+            if (receiver.getBlockState().getValue(WeatherBlock.WARNING)) throw new IllegalStateException("The weekly test lights the lamp");
+        }
+        if (ticks == 300) dev.protomanly.pmweather.weather.effects.Lightning.LIGHTNING_FUTURES.add(
+                new dev.protomanly.pmweather.weather.effects.Lightning.LightningFuture(level, at.offset(900, 0, 0), false, 1, level.getGameTime() + 10));
+        if (ticks > 300 && ticks < 330) {
+            final var ears = new kompsos.atrf.radio.Air.Antenna(level, at.getX(), at.getY(), at.getZ(), 0, Double.NaN);
+            crashed |= kompsos.atrf.radio.Air.WORLD.crash(level.getGameTime(), ears, 3500, kompsos.atrf.radio.Air.Mode.AM) > 10;
+        }
+        if (ticks == 390) {
+            System.out.println("CHECK weekly test " + tested + ", lightning " + crashed + ", display " + receiver.display().replace("\n", " / "));
+            if (!tested || !crashed) throw new IllegalStateException("The weekly test or lightning");
+            receiver.nextMode();
+            receiver.nextMode(); // From standby to off, and on again
+        }
+    }
+
     private static void tick(ServerLevel level) throws Exception {
         final BlockPos at = level.getSharedSpawnPos().atY(150), radar = at.east(4), radio = at.west(6);
         if (ticks == 0) {
@@ -132,6 +158,7 @@ public final class Check {
             storm.calcRain();
             weather.addStorm(storm);
         }
+        radio(level, at, (ReceiverBlockEntity) level.getBlockEntity(radio));
         laptop(level, at.north(6));
         if (ticks == 60) hands(level, radar, (kompsos.atrf.block.ComputerBlockEntity) level.getBlockEntity(at.north(6)));
         ticks++;
