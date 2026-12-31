@@ -2,6 +2,7 @@ package kompsos.atrfweather;
 
 import kompsos.atrf.api.ComputerAddon;
 import kompsos.atrf.api.SoftwareDisc;
+import kompsos.atrf.api.UsbDevice;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -41,6 +42,8 @@ public final class AtrfWeather {
     public static final DeferredBlock<ReceiverBlock> RECEIVER = BLOCKS.registerBlock("midlandia_wr120", ReceiverBlock::new, metal());
     public static final DeferredItem<BlockItem> TRANSMITTER_ITEM = ITEMS.registerSimpleBlockItem(TRANSMITTER), RECEIVER_ITEM = ITEMS.registerSimpleBlockItem(RECEIVER);
     public static final DeferredItem<SoftwareDisc> SUITE = ITEMS.registerItem("weather_suite", p -> new SoftwareDisc(p, Suite.files()));
+    /** A small radar and weather station for the USB socket. A laptop runs half as long with it. */
+    public static final DeferredItem<UsbDevice> STICK = ITEMS.registerItem("davistone_stormstick", p -> new UsbDevice(p, "Davistone StormStick", 100));
     public static final Supplier<BlockEntityType<TransmitterBlockEntity>> TRANSMITTER_ENTITY = BLOCK_ENTITIES.register("transmitter",
             () -> BlockEntityType.Builder.of(TransmitterBlockEntity::new, TRANSMITTER.get()).build(null));
     public static final Supplier<BlockEntityType<ReceiverBlockEntity>> RECEIVER_ENTITY = BLOCK_ENTITIES.register("receiver",
@@ -51,6 +54,7 @@ public final class AtrfWeather {
             .displayItems((parameters, output) -> {
                 output.accept(TRANSMITTER_ITEM);
                 output.accept(RECEIVER_ITEM);
+                output.accept(STICK);
                 output.accept(SUITE);
             }).build());
 

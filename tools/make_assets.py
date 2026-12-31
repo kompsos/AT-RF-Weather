@@ -60,9 +60,21 @@ def receiver(name, lamp):
     a.save(display=art.big(0.9))
 
 
+def stormstick(box):
+    """A white stick with a small radar dome, and a wind meter of three cups on top."""
+    white, blue = (226, 230, 234), (52, 116, 176)
+    box([-0.1, -0.03, 0], [1.2, 0.5, 2.2], white, paint={"up": lambda f: (f.rect(2, 2, f.w - 2, 4, blue), f.rect(f.w - 4, 5, f.w - 2, 7, (90, 220, 110))), "north": lambda f: f.rect(1, 1, f.w - 1, 2, blue)})
+    box([0.15, 0.5, 1.15], [0.95, 1.05, 1.95], white, skip=("down",)); box([0.28, 1.05, 1.28], [0.82, 1.25, 1.82], tint(white, 10), skip=("down",))
+    box([0.48, 0.5, 0.5], [0.62, 2.5, 0.64], (150, 154, 160), skip=("down",))
+    box([0.0, 2.3, 0.52], [1.1, 2.38, 0.62], (60, 64, 72)); box([0.5, 2.3, 0.05], [0.6, 2.38, 0.57], (60, 64, 72))
+    for x, z in ((-0.15, 0.42), (0.95, 0.42), (0.4, -0.15)): box([x, 2.18, z], [x + 0.3, 2.5, z + 0.3], (40, 44, 52))
+    box([0.17, 0.06, 2.2], [0.93, 0.36, 3.1], (196, 200, 208), skip=("north",), paint={"up": lambda f: (f.rect(1, 3, 2, 5, (60, 62, 70)), f.rect(f.w - 2, 3, f.w - 1, 5, (60, 62, 70))), "south": lambda f: f.rect(1, 1, f.w - 1, f.h - 1, (236, 236, 232))})
+
+
 def main():
     art.Atlas = Atlas
     art.disc("weather_suite", (70, 150, 220), (-30, -4, 12))
+    art.part("davistone_stormstick", (1.1, 0.42, 3.1), 3.6, stormstick)
     for name, draw in (("crownstone_fm100", transmitter), ("midlandia_wr120", receiver)):
         draw(name, False)
         draw(name + "_warning", True)
@@ -81,12 +93,16 @@ def main():
     shaped("crownstone_fm100", " 1 ", "QAD", "ICI")
     shaped("weather_suite", " G ", "GBG", " G ")
     shaped("midlandia_wr120", "1N ", "2AG", "IRI")
+    shaped("davistone_stormstick", "N1N", "QDA", "IRI")
     write(ASSETS / "lang/en_us.json", {
         "itemGroup.atrf_weather": "AT/RF Weather",
         "block.atrf_weather.crownstone_fm100": "Crownstone FM-100 Weather Transmitter",
         "block.atrf_weather.midlandia_wr120": "Midlandia WR-120 Weather Radio",
         "item.atrf_weather.weather_suite": "AT/RF Weather Suite Disc",
         "item.atrf_weather.weather_suite.tooltip": "Put it in the disc drive of a computer, then pick Install Weather in the start menu",
+        "item.atrf_weather.davistone_stormstick": "Davistone StormStick USB Radar",
+        "item.atrf_weather.davistone_stormstick.tooltip": "Radar and weather station for the USB socket, also of a laptop in your hands. Sees 512 blocks, roughly and slowly",
+        "message.atrf_weather.plugged": "The computer on its serial port runs this. Unplug the cable to use it by hand",
         "message.atrf_weather.station_on": "Station %s sends on %s MHz",
         "message.atrf_weather.station_off": "Station %s is off (%s MHz)",
         "message.atrf_weather.receiver_off": "Off (%s MHz)",

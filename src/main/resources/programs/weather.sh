@@ -23,6 +23,7 @@ what=$1
 case "$what" in
 ""|screen) part screen
 	exec $B/weather "$@" ;;
+speed) part screen; exec $B/weather speed ;;
 now) part reports; needs_station
 	awk '$1 == "temperature" { print "temperature  " $2 " F" } $1 == "dewpoint" { print "dew point    " $2 " F" } $1 == "humidity" { print "humidity     " $2 "%" }
 		$1 == "pressure" { print "pressure     " $2 " hPa" } $1 == "wind" { w = $2 } $1 == "from" { print "wind         " w " mph from " $2 " degrees" } $1 == "falling" { print "falling      " $2 }' $W/now ;;
@@ -55,6 +56,7 @@ weather forecast auto &  does it again every two minutes
 weather say Hello        a message that the transmitter reads. Nothing after say takes it away
 weather on, weather off  the transmitter
 weather tune 162400      its channel
+weather speed            how fast this computer draws each page
 weather heard            what a connected weather receiver heard
 T
 	;;

@@ -4,6 +4,8 @@
   "block.atrf_weather.midlandia_wr120": "Midlandia WR-120 Weather Radio",
   "item.atrf_weather.weather_suite": "AT/RF Weather Suite Disc",
   "item.atrf_weather.weather_suite.tooltip": "Put it in the disc drive of a computer, then pick Install Weather in the start menu",
+  "item.atrf_weather.davistone_stormstick": "Davistone StormStick USB Radar",
+  "item.atrf_weather.davistone_stormstick.tooltip": "Radar and weather station for the USB socket, also of a laptop in your hands. Sees 512 blocks, roughly and slowly",
   "message.atrf_weather.plugged": "The computer on its serial port runs this. Unplug the cable to use it by hand",
   "message.atrf_weather.station_on": "Station %s sends on %s MHz",
   "message.atrf_weather.station_off": "Station %s is off (%s MHz)",

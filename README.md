@@ -2,7 +2,7 @@
 
 Connects [AT/RF](https://github.com/kompsos) computers and radios to ProtoManly's Weather. Minecraft 1.21.1, NeoForge.
 
-It needs both mods: AT/RF 0.15.2 or newer and ProtoManly's Weather 0.17.24-alpha or newer. It only calls them. It contains nothing of either.
+It needs both mods: AT/RF 0.17.0 or newer and ProtoManly's Weather 0.17.24-alpha or newer. It only calls them. It contains nothing of either.
 
 ## Weather on a computer
 
@@ -21,7 +21,13 @@ Computers with a system older than AT/RF 0.15.1 don't show the disc or Weather i
 
 There are five pages: the weather now, the radar (rain or velocity, with storms and where they go), a list of storms with the time until they are here, the forecast, and the radio. The radar needs a finished WSR-88D dish when the settings of ProtoManly's Weather ask for one. Without a graphics card, the same is there as text: `weather now`, `weather storms`, `weather alerts`. `weather help` lists all commands.
 
+The screen shows what is new many times per second, more often on a faster processor: 4 times at 25 MHz, 11 at 75 MHz and up to 20 on the fastest. `weather speed` measures it. A computer that has the programs from an older disc keeps them until you run Install Weather again.
+
 Programs of your own can read the files in `/mnt/atrf/weather`. The source of the screen and of the forecast is on the disc.
+
+## Davistone StormStick
+
+A radar and weather station for the USB socket of a computer, made for a laptop in your hands. With the stick in the other hand, sneak and use the laptop in the air to plug it in. With that hand empty, the same takes it out. It sees the weather around you while you walk. It pays for being small: its radar sees 512 blocks instead of 2048, one spot of its picture is about 43 blocks wide and its values are rougher, a turn takes 12 seconds instead of 6, a forecast can't be made from it, and the battery of the laptop lasts half as long. It takes the only USB socket. An instrument on a cable goes first.
 
 ## Weather radio
 
@@ -36,9 +42,9 @@ The broadcasts are made from the weather in the game, not from the internet.
 
 ## Build
 
-Put `atrf-0.16.0.jar` and `pmweather-1.21.1-0.17.24-alpha.jar` into `libs`, then:
+Put `atrf-0.17.0.jar` and `pmweather-1.21.1-0.17.24-alpha.jar` into `libs`, then:
 
-    gradlew build        makes build/libs/atrf_weather-0.2.0.jar and tries the programs on an emulated computer
+    gradlew build        makes build/libs/atrf_weather-0.4.0.jar and tries the programs on an emulated computer
     gradlew runClient    starts the game with all three mods
     gradlew runCheck     tries the parts on a server without a window
 

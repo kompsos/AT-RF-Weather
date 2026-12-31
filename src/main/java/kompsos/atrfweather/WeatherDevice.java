@@ -19,6 +19,7 @@ final class WeatherDevice implements ComputerAddon.Device {
     private final ComputerAddon.Computer computer;
     private final Queue<String> commands = new ConcurrentLinkedQueue<>();
     private volatile Site radar, station;
+    private Site stick;
     private volatile boolean heavy;
     private volatile String info = "", heard = "", forecast = "";
     private volatile long radarRead = System.nanoTime() - 60_000_000_000L;
@@ -33,9 +34,11 @@ final class WeatherDevice implements ComputerAddon.Device {
         files.text("weather/now", of(() -> station, s -> s.now));
         files.text("weather/history", of(() -> station, s -> s.history));
         files.text("weather/storms", of(() -> radar, s -> s.storms));
-        files.text("weather/alerts", () -> {
-            final Site site = radar != null ? radar : station;
-            return site == null ? "" : site.warnings;
+        files.text("weather/alerts", this::alerts);
+        // The same four in one go, with form feeds between them. The program on the screen reads this many times per second.
+        files.text("weather/all", () -> {
+            final Site eye = radar, ground = station;
+            return info + "\f" + (ground == null ? "" : ground.now) + "\f" + (eye == null ? "" : eye.storms) + "\f" + alerts();
         });
         files.text("weather/heard", () -> heard);
         files.stream("weather/radar", () -> {
@@ -55,6 +58,11 @@ final class WeatherDevice implements ComputerAddon.Device {
         files.add("weather/control", () -> "", commands::add);
     }
 
+    private String alerts() {
+        final Site site = radar != null ? radar : station;
+        return site == null ? "" : site.warnings;
+    }
+
     private static Supplier<String> of(Supplier<Site> site, java.util.function.Function<Site, String> what) {
         return () -> {
             final Site s = site.get();
@@ -72,6 +80,7 @@ final class WeatherDevice implements ComputerAddon.Device {
     public void tick() {
         if (!computer.on()) {
             commands.clear();
+            stick = null;
             return;
         }
         Site eye = null, ground = null, spare = null;
@@ -91,6 +100,10 @@ final class WeatherDevice implements ComputerAddon.Device {
             } else if (entity instanceof TransmitterBlockEntity) spare = site;
             else if (ground == null) ground = site;
         }
+        // What has a cable is better than the stick.
+        stick = computer.usb().is(AtrfWeather.STICK) && (eye == null || ground == null) ? Site.stick(stick, computer.level(), computer.pos()) : null;
+        if (eye == null) eye = stick;
+        if (ground == null) ground = stick;
         if (eye != null && System.nanoTime() - radarRead < 8_000_000_000L) eye.watch();
         radar = eye;
         station = ground != null ? ground : eye != null ? eye : spare;

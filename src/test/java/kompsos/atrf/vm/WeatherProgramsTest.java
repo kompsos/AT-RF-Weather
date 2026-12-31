@@ -58,6 +58,7 @@ class WeatherProgramsTest {
         final var chassis = new MachineSpec.Chassis("Hewlett-Pickaxe", "Netherserver LC", true);
         machine = new Machine(new MachineSpec(MachineSpec.Model.NETHERSERVER_LC, chassis, Part.PICKAXE_350W, Part.INBLOCK_PENTABLOCK_PRO_200, List.of(Part.KINGSTONE_ECC_128),
                 List.of(new MachineSpec.Disk(Part.SEAGRAVEL_ROCK_40, dir.resolve("server.img"), true)), Part.MVIDIBLOC_PRISM_2M), ports, files -> {
+            all(files);
             files.text("weather/info", () -> "radar on\nstation on\ntransmitter on 162400 WAB42\nreceiver 162400 40\nheavy 1\n");
             files.text("weather/now", () -> "temperature 72\ndewpoint 58\nhumidity 60\npressure 1012.4\nwind 14\nfrom 310\nrain 0.00\nfalling none\ntime 3000\nplace 0 0\n");
             files.text("weather/history", () -> "2400 71.0 58.0 1012.0 12 0.00\n");
@@ -138,6 +139,7 @@ class WeatherProgramsTest {
         ports.keyboard = ports.mouse = true;
         ports.battery = "Toshibamboo PA24 40 min, 100 %, full";
         machine = new Machine(MachineSpec.laptop(dir.resolve("laptop.img")), ports, files -> {
+            all(files);
             files.text("weather/info", () -> "radar none\nstation none\ntransmitter none\nreceiver none\nheavy 0\n");
         });
         machine.switchOn();
@@ -166,6 +168,63 @@ class WeatherProgramsTest {
         await(() -> machine.terminal().text().contains("Installed: reports screen radio forecast"), "the programs on the laptop");
         machine.pullPlug();
         for (int i = 0; i < 100 && machine.isOn(); i++) ticks(1);
+    }
+
+    /** How long the screen takes on the slowest laptop, a faster one and a server, in the time of the game. */
+    @Test
+    void draws() throws Exception {
+        final byte[] now = rain(0), motion = new byte[now.length];
+        for (int i = 0; i < now.length; i++) motion[i] = (byte) (now[i] > 5 ? 128 + (i % CELLS - 48) : 0);
+        for (Part cpu : new Part[]{Part.INBLOCK_I486SL_25, Part.OCS_SHARD_SL_75, Part.INBLOCK_PENTABLOCK_PRO_200}) {
+            final Ports ports = new Ports();
+            ports.keyboard = ports.mouse = true;
+            ports.cd = new Medium(dir.resolve("cd"), 64 << 20, bytes -> true);
+            ports.cd.fill(kompsos.atrfweather.Suite.files());
+            final MachineSpec laptop = MachineSpec.laptop(dir.resolve("drawing.img"));
+            final int[] turn = {0};
+            machine = new Machine(new MachineSpec(laptop.model(), laptop.chassis(), laptop.power(), cpu, laptop.ram(), laptop.disks(), laptop.video(), laptop.cards()), ports, files -> {
+                all(files);
+                files.text("weather/info", () -> "radar on\nstation on\ntransmitter on 162400 WAB42\nreceiver 162400 40\nheavy 0\n");
+                files.text("weather/now", () -> "temperature 72\ndewpoint 58\nhumidity 60\npressure 1012.4\nwind 14\nfrom 310\nrain 0.00\nfalling none\ntime " + turn[0] + "\nplace 0 0\n");
+                files.text("weather/storms", () -> "supercell -850 0 210 0 2 40 60\ntornado 600 -1100 150 40 3 140 90\nsquall 950 1100 -100 -300 2 55 20\n");
+                files.text("weather/alerts", () -> "SVR|Severe thunderstorm warning|A severe thunderstorm is 900 blocks to the west, moving east at 210 blocks per minute. Expect strong wind, heavy rain and hail. Stay inside.\n");
+                files.text("weather/heard", () -> "This is weather radio station W A B 42, broadcasting on 162.4 megahertz.\nIt is dry.\n");
+                files.stream("weather/radar", () -> { // The beam goes on by a fortieth of a turn.
+                    final int from = turn[0]++ * 230 % now.length;
+                    for (int i = from; i < from + 230 && i < now.length; i++) if (now[i] > 5) now[i] = (byte) (now[i] ^ 8);
+                    return file(0, now, motion);
+                }, b -> {});
+                files.add("weather/forecast", () -> "Rain in 4 minutes.\n", t -> {});
+                files.add("weather/control", () -> "", t -> {});
+            });
+            machine.switchOn();
+            await(machine::graphics, "the desktop");
+            machine.type("\033[21~".getBytes());
+            await(() -> !machine.graphics(), "the command line");
+            ticks(20);
+            machine.type("clear; sh /drives/cd/install all; weather speed; echo =\n".getBytes());
+            await(() -> machine.terminal().text().contains("\n=\n"), "the drawing");
+            System.out.println(cpu.label() + "\n" + machine.terminal().text().strip());
+            machine.close().get();
+        }
+    }
+
+    /** The four files that the screen reads in one go, made of the others. */
+    private static void all(HostFiles files) {
+        files.text("weather/all", () -> {
+            final StringBuilder all = new StringBuilder();
+            for (String name : new String[]{"info", "now", "storms", "alerts"}) {
+                try (var file = files.open(new li.cil.sedna.fs.Path(List.of("weather", name)), 0)) {
+                    final var bytes = java.nio.ByteBuffer.allocate(4000);
+                    file.read(0, bytes);
+                    all.append(new String(bytes.array(), 0, bytes.position(), StandardCharsets.UTF_8));
+                } catch (java.io.IOException e) {
+                    all.append("");
+                }
+                if (!name.equals("alerts")) all.append('\f');
+            }
+            return all.toString();
+        });
     }
 
     private void click(int x, int y) throws Exception {
