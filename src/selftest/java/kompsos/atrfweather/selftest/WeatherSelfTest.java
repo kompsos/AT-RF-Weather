@@ -101,8 +101,14 @@ public final class WeatherSelfTest {
         if (ticks == 160) picture("w1-radios");
         if (ticks == 162) look(18.7, -60.7, 18.6, 0, 12);
         if (ticks == 200) picture("w2-receiver");
-        if (ticks < 205) return;
-        if (ticks == 205) compile();
+        if (ticks == 201) look(12, -60, 12, 135, 8);
+        if (ticks > 205 && ticks <= 285) { // Each item in the hand
+            final int item = (ticks - 206) / 20, step = (ticks - 206) % 20;
+            if (step == 0) GAME.player.getInventory().selected = item;
+            if (step == 19) picture("w3-hand-" + item);
+        }
+        if (ticks < 290) return;
+        if (ticks == 290) compile();
         if (!played()) return;
         final String missing = texts();
         end(missing == null ? "ALL PASSED" : "FAILED: the language file doesn't have " + missing);
