@@ -26,54 +26,92 @@ class Atlas(art.Atlas):
 
 
 def transmitter(name, lamp):
-    a = Atlas(name, 256, 4)
-    body, panel = (62, 68, 80), (196, 200, 204)
+    """A steel cabinet with three drawers, as in the hut below a mast: the exciter, the voice with its meters, and the amplifier. The mast stands on an insulator."""
+    a = Atlas(name, 512, 4)
+    body, panel, line, silver = (74, 80, 92), (196, 200, 204), (120, 126, 134), (206, 210, 216)
 
-    def front(f):
-        f.sunk(4, 4, 44, 14, (18, 20, 24)); f.pixels(20, 6, ("a.a.aa.a", "aaa.a.aa"), {"a": AMBER})
-        for i in range(4): f.raised(6 + i * 8, 18, 12 + i * 8, 22, (222, 222, 216))
-        f.sunk(4, 26, 44, 36, (232, 226, 200)); f.pixels(8, 28, ("k.k.k.k", ".....r."), {"k": (40, 40, 44), "r": (200, 60, 40)})
-        f.slots(6, 40, 42, 50, tint(body, -26), 3)
-    a.box([2, 0, 2], [14, 13.5, 14], body, paint={"north": lambda f: (f.rect(2, 2, 46, 52, panel), front(f)), "south": lambda f: f.slots(8, 12, 40, 40, tint(body, -26), 3),
-                                               "east": lambda f: f.slots(8, 8, 40, 20, tint(body, -26), 3), "west": lambda f: f.slots(8, 8, 40, 20, tint(body, -26), 3)})
-    a.box([11, 11.6, 1.6], [12.4, 12.8, 2], RED if lamp else DIM, glow=lamp, skip=("south",))
-    a.box([6, 13.5, 6], [10, 14, 10], (120, 124, 130)); a.box([7.5, 14, 7.5], [8.5, 27, 8.5], (232, 232, 228))
-    for x0, z0, x1, z1 in ((8.5, 7.7, 12.5, 8.3), (3.5, 7.7, 7.5, 8.3), (7.7, 8.5, 8.3, 12.5), (7.7, 3.5, 8.3, 7.5)): a.box([x0, 15.5, z0], [x1, 16, z1], (150, 154, 160))
-    a.box([7.2, 27, 7.2], [8.8, 28, 8.8], (206, 60, 48))
+    def exciter(g):  # 22 by 7. The frequency in amber, and keys below it
+        g.rect(2, 1, 13, 4, (22, 20, 20)); g.art(3, 2, ("a.aa.a.aa",), {"a": AMBER}); g.dot(4, 3, (120, 82, 30)); g.dot(8, 3, (120, 82, 30))
+        for x in range(2, 13, 3): g.rect(x, 5, x + 2, 6, line)
+        g.rect(15, 5, 20, 6, (52, 116, 176))
+
+    def voice(g):  # 22 by 7. Two meters and a knob
+        for x, n in ((2, 2), (9, 4)):
+            g.rect(x, 1, x + 6, 5, (240, 232, 204)); g.rect(x, 1, x + 6, 2, (206, 196, 164))
+            for k in range(1, 5): g.dot(x + k, 2, (196, 56, 40) if k == 4 else (84, 78, 70))
+            g.dot(x + n, 3, (40, 40, 44)); g.dot(x + (n + 2) // 2, 4, (40, 40, 44))
+
+    def power(g):  # 22 by 9
+        for y in range(1, 8, 2): g.rect(4, y, 18, y + 1, (66, 70, 78))
+        for x in (1, 20): g.dot(x, 1, line); g.dot(x, 7, line)
+    slits = art.px(lambda g: [g.rect(3, y, g.w - 3, y + 1, tint(body, -34)) for y in (*range(4, 11, 2), *range(g.h - 8, g.h - 2, 2))])
+
+    def behind(g):  # A door with a handle, and a fan
+        art.fan(g, 11, 8, 4.4, (110, 114, 122), (72, 76, 84)); g.ring(11, 8, 4.7, silver); g.ring(11, 8, 2.4, silver, 0.8)
+        for y in range(17, g.h - 3, 2): g.rect(4, y, g.w - 4, y + 1, tint(body, -34))
+    a.box([2.3, 0.5, 2.6], [13.7, 13, 13.8], body, paint={"south": art.px(behind), "east": slits, "west": slits}, mat="metal")
+    a.box([2, 0, 2.2], [14, 0.6, 14], tint(body, -24), mat="metal"); a.box([2, 13, 2.2], [14, 13.5, 14], tint(body, 10), mat="metal")
+    for x in (2, 13.5): a.box([x, 0.6, 2.1], [x + 0.5, 13, 2.8], tint(body, 14), mat="metal")
+    for y0, y1, draw in ((9.6, 12.9, exciter), (5.9, 9.4, voice), (0.8, 5.7, power)): a.box([2.6, y0, 2.1], [13.4, y1, 2.6], panel, skip=("south",), paint={"north": art.px(draw)}, mat="metal")
+    for x in (3.0, 12.6): a.box([x, 1.8, 1.6], [x + 0.4, 4.7, 1.8], silver, mat="flat"); a.box([x, 1.8, 1.8], [x + 0.4, 2.2, 2.1], silver, skip=("south",), mat="flat"); a.box([x, 4.3, 1.8], [x + 0.4, 4.7, 2.1], silver, skip=("south",), mat="flat")
+    for k in (1, 0.72): a.box([4.4 - 0.75 * k, 7.7 - 0.75 * (1.72 - k), 1.5], [4.4 + 0.75 * k, 7.7 + 0.75 * (1.72 - k), 2.1], (46, 48, 54), skip=("south",))
+    a.box([3.6, 11, 1.85], [5.4, 12.6, 2.1], (52, 55, 62), skip=("south",)); a.box([3.9, 11.2, 1.5], [5.1, 12.3, 1.85], RED if lamp else DIM, glow=lamp, skip=("south",), mat="flat")
+    a.box([5.8, 13.5, 5.8], [10.2, 13.9, 10.2], (120, 124, 130), skip=("down",), mat="metal")
+    for i in range(3): a.box([6.9 + i % 2 * 0.3, 13.9 + i * 0.5, 6.9 + i % 2 * 0.3], [9.1 - i % 2 * 0.3, 14.4 + i * 0.5, 9.1 - i % 2 * 0.3], (164, 92, 62), skip=("down",), mat="flat")  # Glazed clay
+    a.box([7.5, 15.4, 7.5], [8.5, 21.5, 8.5], (232, 232, 228), skip=("down",)); a.box([7.3, 21, 7.3], [8.7, 21.8, 8.7], (120, 124, 130)); a.box([7.7, 21.8, 7.7], [8.3, 27.2, 8.3], (232, 232, 228), skip=("down",), mat="flat")
+    for x0, z0, x1, z1 in ((8.5, 7.8, 13, 8.2), (3, 7.8, 7.5, 8.2), (7.8, 8.5, 8.2, 13), (7.8, 3, 8.2, 7.5)): a.box([x0, 15.8, z0], [x1, 16.2, z1], silver, mat="flat")
+    a.box([7.4, 27.2, 7.4], [8.6, 28, 8.6], (206, 60, 48))
     a.save(display={"gui": {"rotation": [30, 225, 0], "translation": [0, -2, 0], "scale": [0.44] * 3}, "ground": {"translation": [0, 3, 0], "scale": [0.25] * 3},
                     "fixed": {"rotation": [0, 180, 0], "scale": [0.45] * 3}, "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375] * 3},
                     "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [0.4] * 3}})
 
 
 def receiver(name, lamp):
+    """White plastic with the speaker on the left, and a long bar on the lid to make it be quiet. WeatherClient writes on the glass."""
     a = Atlas(name, 256, 4)
-    body = (226, 226, 222)
+    body, grey = (226, 226, 220), (92, 96, 106)
 
-    def front(f):
-        f.sunk(16, 2, 38, 12, GLASS)
-        f.slots(2, 4, 13, 18, tint(body, -110), 2)
-        for i in range(3): f.raised(17 + i * 7, 15, 21 + i * 7, 18, (90, 94, 104))
-    a.box([3, 0.4, 5], [13, 5.6, 11], body, paint={"north": front, "up": lambda f: f.sunk(12, 6, 28, 18, tint(body, -14)), "south": lambda f: f.slots(8, 6, 32, 14, tint(body, -60), 3)})
-    a.box([11, 5.6, 6], [12.2, 6.1, 7.2], RED if lamp else DIM, glow=lamp, skip=("down",))
-    a.box([4, 5.6, 9.6], [4.6, 13, 10.2], (178, 182, 188)); a.box([3.9, 13, 9.5], [4.7, 13.6, 10.3], (60, 62, 68))
+    def front(g):  # 20 by 10
+        for y in range(1, 9):
+            for x in range(1 + y % 2, 7, 2): g.dot(x, y, tint(body, -84))
+        g.rect(8, 0, 19, 5, GLASS); g.rect(8, 0, 19, 1, tint(GLASS, -26))
+        g.rect(8, 9, 11, 10, (52, 116, 176))
+    a.box([3, 0.4, 5], [13, 5.1, 6], body, paint={"north": art.px(front)}); a.box([3.2, 0.5, 6], [12.8, 5, 10.8], tint(body, -8), skip=("north",), paint={"south": art.px(lambda g: ([g.rect(3, y, 9, y + 1, tint(body, -60)) for y in (2, 4, 6)], g.rect(12, 4, 16, 7, grey), g.dot(13, 5, (24, 25, 29)), g.dot(14, 5, (24, 25, 29))))})
+    a.box([3.3, 5.1, 5.3], [12.7, 5.5, 10.6], body, skip=("down",))
+    for p, q in (((3.3, 5.1), (9.2, 5.3)), ((3.3, 2.4), (9.2, 2.6)), ((9, 2.6), (9.2, 5.1)), ((3.3, 2.6), (3.5, 5.1))): a.box([*p, 4.85], [*q, 5], grey, skip=("south",), mat="flat")
+    for i in range(4): a.box([7.9 - i * 1.4, 1.1, 4.75], [8.8 - i * 1.4, 1.8, 5], (62, 65, 73) if i else (206, 60, 48), skip=("south",), mat="flat")
+    a.box([3.8, 5.5, 6], [9.8, 5.8, 7.6], grey, skip=("down",)); a.box([4, 5.8, 6.2], [9.6, 5.95, 7.4], tint(grey, 16), skip=("down",), mat="flat")
+    a.box([10.4, 5.5, 6], [12.2, 5.7, 7.6], grey, skip=("down",), mat="flat"); a.box([10.7, 5.7, 6.2], [11.9, 6.2, 7.4], RED if lamp else DIM, glow=lamp, skip=("down",), mat="flat")
+    a.box([3.7, 5.5, 9.3], [4.9, 6.1, 10.5], (60, 62, 68), skip=("down",)); a.box([4.05, 6.1, 9.65], [4.55, 10, 10.15], (178, 182, 188), skip=("down",), mat="flat"); a.box([4.15, 10, 9.75], [4.45, 13, 10.05], (206, 210, 216), skip=("down",), mat="flat"); a.box([4, 13, 9.6], [4.6, 13.5, 10.2], (60, 62, 68))
     for x in (3.6, 11): a.box([x, 0, 5.8], [x + 1.4, 0.4, 10.2], (50, 50, 56), skip=("up",))
     a.save(display=art.big(0.9))
 
 
 def stormstick(box):
     """A white stick with a small radar dome, and a wind meter of three cups on top."""
-    white, blue = (226, 230, 234), (52, 116, 176)
-    box([-0.1, -0.03, 0], [1.2, 0.5, 2.2], white, paint={"up": lambda f: (f.rect(2, 2, f.w - 2, 4, blue), f.rect(f.w - 4, 5, f.w - 2, 7, (90, 220, 110))), "north": lambda f: f.rect(1, 1, f.w - 1, 2, blue)})
-    box([0.15, 0.5, 1.15], [0.95, 1.05, 1.95], white, skip=("down",)); box([0.28, 1.05, 1.28], [0.82, 1.25, 1.82], tint(white, 10), skip=("down",))
-    box([0.48, 0.5, 0.5], [0.62, 2.5, 0.64], (150, 154, 160), skip=("down",))
-    box([0.0, 2.3, 0.52], [1.1, 2.38, 0.62], (60, 64, 72)); box([0.5, 2.3, 0.05], [0.6, 2.38, 0.57], (60, 64, 72))
-    for x, z in ((-0.15, 0.42), (0.95, 0.42), (0.4, -0.15)): box([x, 2.18, z], [x + 0.3, 2.5, z + 0.3], (40, 44, 52))
-    box([0.17, 0.06, 2.2], [0.93, 0.36, 3.1], (196, 200, 208), skip=("north",), paint={"up": lambda f: (f.rect(1, 3, 2, 5, (60, 62, 70)), f.rect(f.w - 2, 3, f.w - 1, 5, (60, 62, 70))), "south": lambda f: f.rect(1, 1, f.w - 1, f.h - 1, (236, 236, 232))})
+    white, blue, dark, steel = (226, 230, 234), (52, 116, 176), (56, 60, 70), (196, 200, 208)
+    box([-0.1, 0, 0.1], [1.2, 0.42, 2.2], white); box([0.02, 0.02, 0], [1.08, 0.4, 0.1], blue, mat="flat"); box([0, 0.42, 0.2], [1.1, 0.5, 2.1], tint(white, 8), skip=("down",))
+    box([0.05, 0.5, 0.25], [1.05, 0.52, 0.4], blue, skip=("down",), mat="flat"); box([0.85, 0.5, 0.75], [1.0, 0.54, 0.9], (90, 220, 110), skip=("down",), mat="flat")
+    box([0.1, 0.5, 1.1], [1.0, 0.62, 2.0], dark, skip=("down",), mat="flat")  # The dome of the radar, on a dark ring
+    box([0.15, 0.62, 1.15], [0.95, 0.98, 1.95], white, skip=("down",)); box([0.25, 0.98, 1.25], [0.85, 1.16, 1.85], tint(white, 8), skip=("down",), mat="flat"); box([0.38, 1.16, 1.38], [0.72, 1.24, 1.72], tint(white, 12), skip=("down",), mat="flat")
+    box([0.4, 0.5, 0.45], [0.7, 0.7, 0.75], dark, skip=("down",)); box([0.49, 0.7, 0.54], [0.61, 2.3, 0.66], (150, 154, 160), skip=("down",), mat="flat"); box([0.44, 2.2, 0.49], [0.66, 2.55, 0.71], dark, mat="flat")
+    box([0.51, 2.34, 0.0], [0.59, 2.42, 0.6], steel, mat="flat"); box([0.4, 2.23, -0.3], [0.7, 2.53, 0.0], blue, mat="flat")
+    for s in (-1, 1):  # Three arms with a cup on each. These two lean back
+        k = {"turn": ("y", -22.5 * s, (0.55, 2.4, 0.6)), "mat": "flat"}
+        box([0.55 + min(0, 0.6 * s), 2.34, 0.56], [0.55 + max(0, 0.6 * s), 2.42, 0.64], steel, **k); box([0.4 + 0.75 * s, 2.23, 0.45], [0.7 + 0.75 * s, 2.53, 0.75], blue, **k)
+    art.usb_plug(box)
+
+
+def suite(g):
+    """Printed on the disc: a cloud with rain and a bolt of lightning."""
+    cloud, shade, bolt, rain = (240, 244, 248), (188, 204, 224), (250, 208, 62), (150, 200, 240)
+    g.art(2, 2, ("....www....", "..wwwwwww..", ".wwwwwwwwww", "wwwwwwwwwww", ".sssssssss."), {"w": cloud, "s": shade})
+    g.art(3, 9, ("..r..bb..", ".r..bb..r", ".r.bbbb.r", "r....b.r.", "....b...."), {"b": bolt, "r": rain})
 
 
 def main():
     art.Atlas = Atlas
-    art.disc("weather_suite", (70, 150, 220), (-30, -4, 12))
+    art.disc("weather_suite", (54, 116, 190), (-30, -4, 12), suite)
     art.part("davistone_stormstick", (1.1, 0.42, 3.1), 3.6, stormstick)
     for name, draw in (("crownstone_fm100", transmitter), ("midlandia_wr120", receiver)):
         draw(name, False)
