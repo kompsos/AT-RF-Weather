@@ -1,32 +1,62 @@
 {
   "variants": {
-    "facing=north,warning=false": {
+    "facing=north,warning=false,on=false": {
       "model": "atrf_weather:block/crownstone_fm100"
     },
-    "facing=north,warning=true": {
+    "facing=north,warning=false,on=true": {
+      "model": "atrf_weather:block/crownstone_fm100_on"
+    },
+    "facing=north,warning=true,on=false": {
       "model": "atrf_weather:block/crownstone_fm100_warning"
     },
-    "facing=east,warning=false": {
+    "facing=north,warning=true,on=true": {
+      "model": "atrf_weather:block/crownstone_fm100_warning"
+    },
+    "facing=east,warning=false,on=false": {
       "model": "atrf_weather:block/crownstone_fm100",
       "y": 90
     },
-    "facing=east,warning=true": {
+    "facing=east,warning=false,on=true": {
+      "model": "atrf_weather:block/crownstone_fm100_on",
+      "y": 90
+    },
+    "facing=east,warning=true,on=false": {
       "model": "atrf_weather:block/crownstone_fm100_warning",
       "y": 90
     },
-    "facing=south,warning=false": {
+    "facing=east,warning=true,on=true": {
+      "model": "atrf_weather:block/crownstone_fm100_warning",
+      "y": 90
+    },
+    "facing=south,warning=false,on=false": {
       "model": "atrf_weather:block/crownstone_fm100",
       "y": 180
     },
-    "facing=south,warning=true": {
+    "facing=south,warning=false,on=true": {
+      "model": "atrf_weather:block/crownstone_fm100_on",
+      "y": 180
+    },
+    "facing=south,warning=true,on=false": {
       "model": "atrf_weather:block/crownstone_fm100_warning",
       "y": 180
     },
-    "facing=west,warning=false": {
+    "facing=south,warning=true,on=true": {
+      "model": "atrf_weather:block/crownstone_fm100_warning",
+      "y": 180
+    },
+    "facing=west,warning=false,on=false": {
       "model": "atrf_weather:block/crownstone_fm100",
       "y": 270
     },
-    "facing=west,warning=true": {
+    "facing=west,warning=false,on=true": {
+      "model": "atrf_weather:block/crownstone_fm100_on",
+      "y": 270
+    },
+    "facing=west,warning=true,on=false": {
+      "model": "atrf_weather:block/crownstone_fm100_warning",
+      "y": 270
+    },
+    "facing=west,warning=true,on=true": {
       "model": "atrf_weather:block/crownstone_fm100_warning",
       "y": 270
     }

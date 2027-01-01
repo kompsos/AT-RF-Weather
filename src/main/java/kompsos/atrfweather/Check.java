@@ -96,6 +96,7 @@ public final class Check {
     /** The weekly test before the storm comes, in standby, and lightning. */
     private static void radio(ServerLevel level, BlockPos at, ReceiverBlockEntity receiver) {
         if (ticks == 100) {
+            if (!level.getBlockState(at).getValue(TransmitterBlock.ON)) throw new IllegalStateException("The green lamp of the transmitter is off");
             receiver.nextMode();
             level.setDayTime(6 * 24000 + 4990);
         }

@@ -62,6 +62,7 @@ public final class TransmitterBlockEntity extends BlockEntity {
         testing = false;
         warned.clear();
         if (!on) WeatherBlock.lamp(level, worldPosition, false);
+        WeatherBlock.lamp(level, worldPosition, TransmitterBlock.ON, on);
         setChanged();
     }
 
@@ -106,6 +107,7 @@ public final class TransmitterBlockEntity extends BlockEntity {
         final boolean over = !warned.isEmpty() && keys.isEmpty();
         first = alerts.isEmpty() ? null : alerts.getFirst();
         WeatherBlock.lamp(level, worldPosition, first != null);
+        WeatherBlock.lamp(level, worldPosition, TransmitterBlock.ON, true); // Also one that an older version switched on.
         warned = keys;
         if (!fresh.isEmpty()) {
             announcer.stop();

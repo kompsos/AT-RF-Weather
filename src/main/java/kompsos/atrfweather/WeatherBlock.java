@@ -1,11 +1,17 @@
 package kompsos.atrfweather;
 
 import kompsos.atrf.block.Spot;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -23,6 +29,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import java.util.List;
 import java.util.Locale;
 
 /** What both weather radios have in common: a front, a red lamp, a click that switches and a sneaking click that changes the channel. */
@@ -79,10 +86,24 @@ abstract class WeatherBlock extends BaseEntityBlock implements Spot.Shareable {
 
     abstract Component use(Level level, BlockPos pos, boolean sneaking);
 
-    /** Switches the lamp, and tells redstone about it. */
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        lines.add(Component.translatable(getDescriptionId() + ".tooltip").withStyle(ChatFormatting.GRAY));
+    }
+
+    /** The same click that the switches of AT/RF make. */
+    static void click(Level level, BlockPos pos, boolean on) {
+        level.playSound(null, Spot.block(pos), SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.4F, on ? 1.4F : 1.1F);
+    }
+
+    /** Switches the red lamp, and tells redstone about it. */
     static void lamp(Level level, BlockPos pos, boolean on) {
+        lamp(level, pos, WARNING, on);
+    }
+
+    static void lamp(Level level, BlockPos pos, BooleanProperty which, boolean on) {
         final BlockState state = Spot.state(level, pos);
-        if (state.getBlock() instanceof WeatherBlock && state.getValue(WARNING) != on) Spot.set(level, pos, state.setValue(WARNING, on), UPDATE_ALL);
+        if (state.getBlock() instanceof WeatherBlock && state.getValue(which) != on) Spot.set(level, pos, state.setValue(which, on), UPDATE_ALL);
     }
 
     /** 162.400 */

@@ -49,6 +49,7 @@ public final class ReceiverBlock extends WeatherBlock {
         if (!(Spot.at(level, pos) instanceof ReceiverBlockEntity radio)) return Component.empty();
         if (sneaking) radio.nextChannel();
         else radio.nextMode();
+        click(level, pos, !radio.mode().equals("off"));
         return Component.translatable("message.atrf_weather.receiver_" + radio.mode(), megahertz(radio.khz()));
     }
 }

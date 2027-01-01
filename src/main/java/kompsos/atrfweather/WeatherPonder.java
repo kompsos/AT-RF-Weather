@@ -105,6 +105,7 @@ public final class WeatherPonder implements PonderPlugin {
 
         stage.show(station);
         stage.click(front, 24);
+        stage.state(station, state -> state.setValue(TransmitterBlock.ON, true));
         stage.say("Click the transmitter to switch it on. It reads the weather around it aloud all day", front);
         stage.show(radio);
         stage.click(display, 24);

@@ -1,7 +1,9 @@
 {
   "itemGroup.atrf_weather": "AT/RF Weather",
   "block.atrf_weather.crownstone_fm100": "Crownstone FM-100 Weather Transmitter",
+  "block.atrf_weather.crownstone_fm100.tooltip": "Reads the weather, warnings and the forecast aloud on one of seven weather channels. Has an antenna of its own. Click to switch it on or off, sneak and click for the next channel",
   "block.atrf_weather.midlandia_wr120": "Midlandia WR-120 Weather Radio",
+  "block.atrf_weather.midlandia_wr120.tooltip": "Hears weather transmitters, and gives a redstone signal during a warning. Click for on, standby and off, sneak and click for the next channel",
   "item.atrf_weather.weather_suite": "AT/RF Weather Suite Disc",
   "item.atrf_weather.weather_suite.tooltip": "Put it in the disc drive of a computer, then pick Install Weather in the start menu",
   "item.atrf_weather.davistone_stormstick": "Davistone StormStick USB Radar",
